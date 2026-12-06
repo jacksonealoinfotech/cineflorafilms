@@ -1,0 +1,229 @@
+@import 'tailwindcss';
+
+/* ==========================================================================
+   Cineflora Film's — design tokens
+   Obsidian + champagne gold, with Kanjeevaram maroon and jasmine accents.
+   ========================================================================== */
+@theme {
+  --color-obsidian: #0a0a0c;
+  --color-charcoal: #111115;
+  --color-surface: #18181e;
+  --color-ivory: #f7f5f0;
+  --color-jasmine: #fffdf6;
+  --color-champagne: #d4af37;
+  --color-gold-light: #ecd27a;
+  --color-gold-deep: #a8841c;
+  --color-maroon: #6e0f1a;
+  --color-kumkum: #b3261e;
+  --color-muted: #9a968e;
+
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-cormorant), ui-serif, Georgia, serif;
+  --font-tamil: var(--font-noto-tamil), var(--font-cormorant), serif;
+
+  --ease-cinema: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-curtain: cubic-bezier(0.76, 0, 0.24, 1);
+
+  --animate-ken-burns: ken-burns 14s ease-out forwards;
+  --animate-spin-slow: spin 28s linear infinite;
+  --animate-shimmer: shimmer 3.5s linear infinite;
+  --animate-float: float 6s ease-in-out infinite;
+
+  @keyframes ken-burns {
+    from {
+      transform: scale(1.18) translate3d(0, 0, 0);
+    }
+    to {
+      transform: scale(1.02) translate3d(-1%, -1%, 0);
+    }
+  }
+  @keyframes shimmer {
+    from {
+      background-position: 200% center;
+    }
+    to {
+      background-position: -200% center;
+    }
+  }
+  @keyframes float {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-10px);
+    }
+  }
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    color-scheme: dark;
+  }
+
+  body {
+    background-color: var(--color-obsidian);
+    color: var(--color-ivory);
+    font-family: var(--font-sans);
+    overflow-x: clip;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-champagne);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  ::selection {
+    background-color: var(--color-champagne);
+    color: var(--color-obsidian);
+  }
+
+  ::-webkit-scrollbar {
+    width: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--color-obsidian);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #2c2c35;
+    border-radius: 999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--color-champagne);
+  }
+
+  /* Hide the native cursor only on precise pointers once our lens cursor is live */
+  html.has-lens-cursor,
+  html.has-lens-cursor * {
+    cursor: none !important;
+  }
+}
+
+/* Lenis smooth scroll */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis:not(.lenis-autoToggle).lenis-stopped {
+  overflow: clip;
+}
+.lenis [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+@layer components {
+  .glass {
+    background: rgb(24 24 30 / 0.55);
+    backdrop-filter: blur(18px) saturate(140%);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    border: 1px solid rgb(247 245 240 / 0.08);
+  }
+
+  .glass-gold {
+    background: linear-gradient(145deg, rgb(28 26 24 / 0.85), rgb(12 12 14 / 0.92));
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgb(212 175 55 / 0.22);
+  }
+
+  .text-gold {
+    background: linear-gradient(
+      110deg,
+      #a8841c 0%,
+      #f5e19c 25%,
+      #d4af37 50%,
+      #f5e19c 75%,
+      #a8841c 100%
+    );
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: var(--animate-shimmer);
+  }
+
+  .eyebrow {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    color: var(--color-champagne);
+  }
+
+  /* Kolam-inspired dotted texture for section backgrounds */
+  .bg-kolam {
+    background-image: radial-gradient(rgb(212 175 55 / 0.11) 1px, transparent 1.4px);
+    background-size: 26px 26px;
+  }
+
+  /* Hairline gold border via mask — used on spotlight cards */
+  .gold-ring {
+    position: relative;
+  }
+  .gold-ring::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: radial-gradient(
+      420px circle at var(--mx, 50%) var(--my, 50%),
+      rgb(236 210 122 / 0.85),
+      rgb(212 175 55 / 0.12) 40%,
+      transparent 70%
+    );
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+    opacity: var(--ring-o, 0.4);
+    transition: opacity 0.4s var(--ease-cinema);
+  }
+}
+
+/* Ambient film grain */
+.film-grain {
+  position: fixed;
+  inset: -50%;
+  width: 200%;
+  height: 200%;
+  pointer-events: none;
+  z-index: 60;
+  opacity: 0.045;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: grain 1.2s steps(6) infinite;
+}
+@keyframes grain {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  20% {
+    transform: translate(-3%, 2%);
+  }
+  40% {
+    transform: translate(2%, -3%);
+  }
+  60% {
+    transform: translate(-2%, -1%);
+  }
+  80% {
+    transform: translate(3%, 3%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
