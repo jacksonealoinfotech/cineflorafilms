@@ -2,9 +2,11 @@
 
 import { useLenis } from 'lenis/react';
 import { motion, useScroll, useTransform } from 'motion/react';
+import Image from 'next/image';
 import { useRef } from 'react';
 import { EASE_CINEMA } from '@/components/ui/motion';
 import { navItems, siteConfig } from '@/config/site';
+import trienoxEmblem from '@/assets/developer/trienox-emblem.png';
 
 const WORDMARK = 'CINEFLORA';
 
@@ -97,12 +99,33 @@ export function Footer() {
           ))}
         </motion.div>
 
-        <div className="mt-10 flex items-center justify-between border-t border-white/10 pt-6 text-[11px] tracking-[0.2em] text-paper/40 uppercase">
+        <div className="mt-10 grid grid-cols-2 items-center gap-y-6 border-t border-white/10 pt-6 text-[11px] tracking-[0.2em] text-paper/40 uppercase sm:grid-cols-[1fr_auto_1fr]">
           <p>© {new Date().getFullYear()} Cineflora Film&apos;s</p>
+          {/* Developer credit */}
+          <a
+            href="https://trienox.vercel.app/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group col-span-2 row-start-2 flex items-center gap-3 justify-self-center normal-case sm:col-span-1 sm:row-start-auto"
+          >
+            <span className="tracking-[0.2em] uppercase">
+              Designed &amp; developed by
+            </span>
+            <span className="flex items-center gap-2 rounded-full bg-white/[0.06] py-1 pr-3.5 pl-1 text-paper/80 ring-1 ring-white/10 transition-colors duration-300 group-hover:bg-white/[0.12] group-hover:text-paper">
+              <Image
+                src={trienoxEmblem}
+                alt=""
+                width={24}
+                height={24}
+                className="h-6 w-6 rounded-full"
+              />
+              <span className="text-xs font-medium tracking-[0.18em]">TRIENOX</span>
+            </span>
+          </a>
           <button
             type="button"
             onClick={() => lenis?.scrollTo(0, { duration: 2.2 })}
-            className="transition-colors hover:text-paper"
+            className="justify-self-end transition-colors hover:text-paper"
           >
             Back to top ↑
           </button>
