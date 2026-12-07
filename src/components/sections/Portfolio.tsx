@@ -283,7 +283,7 @@ export function Portfolio() {
   return (
     <section
       id="portfolio"
-      className="relative overflow-hidden px-6 py-36 sm:px-10 sm:py-52"
+      className="relative overflow-hidden px-6 pt-28 pb-36 sm:px-10 sm:pt-36 sm:pb-52"
     >
       <div
         aria-hidden="true"

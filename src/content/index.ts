@@ -372,6 +372,105 @@ export const testimonials: Testimonial[] = [
   },
 ];
 
+/* -------------------------------------------------------------------------- */
+/*  Packages (from the studio's price sheets; prices intentionally not shown)  */
+/* -------------------------------------------------------------------------- */
+
+export interface StudioPackage {
+  id: string;
+  index: string;
+  name: string;
+  occasions: string;
+  summary: string;
+  inclusions: string[];
+  featured?: boolean;
+}
+
+export const packages: StudioPackage[] = [
+  {
+    id: 'classic',
+    index: '01',
+    name: 'Classic Package',
+    occasions: 'Holy Communion · Birthday · Engagement',
+    summary: 'Complete traditional coverage for single-day family occasions.',
+    inclusions: [
+      'Traditional photography',
+      'Traditional videography',
+      'Album (30 sheets)',
+      'Full video with highlights on pendrive',
+      'Photo frame × 1',
+      'Soft copies',
+      'Calendar',
+    ],
+  },
+  {
+    id: 'signature',
+    index: '02',
+    name: 'Signature Package',
+    occasions: 'Wedding & Reception or Mehandi & Nikkah',
+    summary: 'Traditional wedding coverage with a pre- or post-wedding shoot and reels.',
+    inclusions: [
+      'Traditional photography',
+      'Traditional videography',
+      'Pre or post-wedding shoot (photo + video)',
+      'Wedding album (50 sheets)',
+      'Full video with highlights on pendrive',
+      'Photo frames × 2',
+      'Reels',
+      'Edited photos for Instagram',
+      'Calendar',
+      'Soft copies',
+    ],
+  },
+  {
+    id: 'royal',
+    index: '03',
+    name: 'Royal Package',
+    occasions: 'Wedding & Reception or Mehandi & Nikkah',
+    summary:
+      'Traditional and candid teams with drone, plus two 40-sheet albums for both families.',
+    inclusions: [
+      'Traditional photography',
+      'Traditional videography',
+      'Candid photography',
+      'Candid videography',
+      'Drone coverage',
+      'Pre or post-wedding shoot (photo + video)',
+      'Two albums (40 sheets each)',
+      'Full video with highlights on pendrive',
+      'Photo frames × 4',
+      'Reels',
+      'Edited photos for Instagram',
+      'Soft copies',
+      'Calendar',
+    ],
+  },
+  {
+    id: 'elite',
+    index: '04',
+    name: 'Elite Package',
+    occasions: 'Wedding & Reception or Mehandi & Nikkah',
+    summary:
+      'Our fullest coverage: traditional and candid teams, drone cinema and a 60-sheet heirloom album.',
+    featured: true,
+    inclusions: [
+      'Traditional photography',
+      'Traditional videography',
+      'Candid photography',
+      'Candid videography',
+      'Drone coverage',
+      'Pre or post-wedding shoot (photo + video)',
+      'Wedding album (60 sheets)',
+      'Full video with highlights on pendrive',
+      'Photo frames × 4',
+      'Reels',
+      'Edited photos for Instagram',
+      'Calendar',
+      'Soft copies',
+    ],
+  },
+];
+
 export const bookingCategories = [
   'Tamil Wedding · Photo + Film',
   'Engagement / Nichayathartham',

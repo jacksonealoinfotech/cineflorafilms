@@ -8,8 +8,8 @@ const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000').re
   '',
 );
 
-const whatsappNumber = '919000000000'; // TODO: client's WhatsApp number (country code, no +)
-const instagramHandle = 'cineflorafilms';
+const whatsappNumber = '916385711386';
+const instagramHandle = 'cineflora_films';
 
 export const siteConfig = {
   name: "Cineflora Film's",
@@ -30,8 +30,8 @@ export const siteConfig = {
     "Cineflora Film's",
   ],
   contact: {
-    email: 'hello@cineflorafilms.com', // TODO: confirm with client
-    phoneDisplay: '+91 90000 00000', // TODO: confirm with client
+    email: 'cineflorafilms@gmail.com',
+    phoneDisplay: '+91 63857 11386',
     whatsappNumber,
     whatsappUrl: (
       message = "Vanakkam Cineflora Film's! I'd like to enquire about a shoot.",
@@ -50,6 +50,7 @@ export const navItems = [
   { label: 'Work', href: '#portfolio' },
   { label: 'Traditions', href: '#traditions' },
   { label: 'Services', href: '#services' },
+  { label: 'Packages', href: '#packages' },
   { label: 'Journal', href: '#instagram' },
   { label: 'Stories', href: '#stories' },
 ] as const;

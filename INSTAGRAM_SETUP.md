@@ -27,7 +27,7 @@ Page (server) ──► getInstagramFeed()  ──►  graph.instagram.com/v23.0
 | 1   | **Instagram professional account** (Business _or_ Creator) | Free: Instagram app → Settings → Account type and tools → _Switch to professional account_. A personal account cannot use the API.               |
 | 2   | **Meta developer account**                                 | https://developers.facebook.com, logged in with a Facebook account that you or the client controls.                                              |
 | 3   | **A Meta app** with the _Instagram_ product                | Create app → type **Business** → add **Instagram** → _API setup with Instagram login_.                                                           |
-| 4   | Instagram account linked to the app                        | In the app dashboard: _Generate access tokens → Add account_, then log in as **@cineflorafilms**. Permission needed: `instagram_business_basic`. |
+| 4   | Instagram account linked to the app                        | In the app dashboard: _Generate access tokens → Add account_, then log in as **@cineflora_films**. Permission needed: `instagram_business_basic`. |
 | 5   | **Long-lived access token**                                | Generated in that same dashboard (valid **60 days**).                                                                                            |
 
 Because the site only reads the studio's **own** account, which has a role on the app,

@@ -3,6 +3,7 @@ import { Footer } from '@/components/layout/Footer';
 import { Header } from '@/components/layout/Header';
 import { Booking } from '@/components/sections/Booking';
 import { Hero } from '@/components/sections/Hero';
+import { Packages } from '@/components/sections/Packages';
 import { InstagramFeed } from '@/components/sections/InstagramFeed';
 import { Manifesto } from '@/components/sections/Manifesto';
 import { Portfolio } from '@/components/sections/Portfolio';
@@ -23,6 +24,7 @@ export default async function HomePage() {
         <Portfolio />
         <Traditions />
         <Services />
+        <Packages />
         <InstagramFeed feed={instagram} />
         <Testimonials />
         <Booking />

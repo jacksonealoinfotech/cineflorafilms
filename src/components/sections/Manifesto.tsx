@@ -61,7 +61,7 @@ export function Manifesto() {
   const words = TEXT.split(' ');
 
   return (
-    <section id="about" className="px-6 py-36 sm:px-10 sm:py-52">
+    <section id="about" className="px-6 pt-36 pb-8 sm:px-10 sm:pt-52 sm:pb-12">
       <div className="mx-auto max-w-[90rem]">
         <Reveal
           y={12}
@@ -142,6 +142,26 @@ export function Manifesto() {
             </a>
           </Reveal>
         </div>
+
+        {/* Quote band bridging into Selected work */}
+        <figure className="mx-auto mt-32 max-w-4xl text-center lg:mt-44">
+          <Reveal y={16} className="flex items-center justify-center gap-4">
+            <span className="h-px w-12 bg-ink/20" />
+            <span className="h-1.5 w-1.5 rounded-full bg-accent" />
+            <span className="h-px w-12 bg-ink/20" />
+          </Reveal>
+          <Reveal delay={0.1}>
+            <blockquote className="mt-10 font-serif text-3xl leading-[1.25] font-light tracking-tight text-ink sm:text-5xl">
+              The jasmine will wilt and the silk will be folded away.
+              <span className="text-mute italic"> The film is what stays.</span>
+            </blockquote>
+          </Reveal>
+          <Reveal delay={0.2}>
+            <figcaption className="mt-8 text-[11px] tracking-[0.3em] text-mute uppercase">
+              Cineflora Film&apos;s
+            </figcaption>
+          </Reveal>
+        </figure>
       </div>
     </section>
   );

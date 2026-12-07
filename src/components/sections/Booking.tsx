@@ -1,7 +1,7 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { ArrowRight, Loader2 } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { AnimatePresence, motion, useScroll, useTransform } from 'motion/react';
 import Image from 'next/image';
 import { useRef, useState, type ReactNode } from 'react';
@@ -11,9 +11,9 @@ import { siteConfig } from '@/config/site';
 import { bookingCategories } from '@/content';
 import { media } from '@/content/media';
 import { cn } from '@/lib/utils';
-import { bookingSchema, type BookingResult, type BookingValues } from '@/lib/validations';
+import { bookingSchema, type BookingValues } from '@/lib/validations';
 
-type Phase = 'idle' | 'sent' | 'fallback';
+type Phase = 'idle' | 'sent';
 
 function buildWhatsAppMessage(v: Partial<BookingValues>) {
   const lines = [
@@ -89,30 +89,23 @@ export function Booking() {
   const {
     register,
     handleSubmit,
-    getValues,
     reset,
-    formState: { errors, isSubmitting },
+    formState: { errors },
   } = useForm<BookingValues>({
     resolver: zodResolver(bookingSchema),
     defaultValues: { category: bookingCategories[0] },
   });
 
-  const onSubmit = async (values: BookingValues) => {
-    try {
-      const res = await fetch('/api/booking', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(values),
-      });
-      const data = (await res.json()) as BookingResult;
-      setPhase(data.ok ? 'sent' : 'fallback');
-      if (data.ok) reset();
-    } catch {
-      setPhase('fallback');
-    }
+  // Enquiries go straight to WhatsApp with the form details pre-filled.
+  const onSubmit = (values: BookingValues) => {
+    const url = siteConfig.contact.whatsappUrl(buildWhatsAppMessage(values));
+    const win = window.open(url, '_blank');
+    if (win) win.opener = null;
+    // Popup blocked (common on Safari / in-app browsers): open in the same tab instead.
+    else window.location.assign(url);
+    setPhase('sent');
+    reset();
   };
-
-  const whatsappHref = siteConfig.contact.whatsappUrl(buildWhatsAppMessage(getValues()));
 
   return (
     <section id="booking" className="px-3 py-24 sm:px-6 sm:py-36">
@@ -190,7 +183,8 @@ export function Booking() {
                     Nandri. <span className="text-mute italic">We’ll be in touch.</span>
                   </h3>
                   <p className="mt-4 max-w-sm text-sm text-mute">
-                    Expect a call or WhatsApp message within 4 hours.
+                    WhatsApp has opened with your details filled in. Just press send and
+                    we&apos;ll reply within 4 hours.
                   </p>
                   <button
                     type="button"
@@ -278,51 +272,15 @@ export function Booking() {
                     aria-hidden="true"
                   />
 
-                  <AnimatePresence>
-                    {phase === 'fallback' && (
-                      <motion.p
-                        initial={{ opacity: 0, height: 0 }}
-                        animate={{ opacity: 1, height: 'auto' }}
-                        exit={{ opacity: 0, height: 0 }}
-                        className="overflow-hidden text-sm text-mute"
-                      >
-                        We couldn&apos;t send this online just now. Use WhatsApp below and
-                        your details will be filled in for you.
-                      </motion.p>
-                    )}
-                  </AnimatePresence>
-
-                  <div className="flex flex-col gap-6 pt-2 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="pt-2">
                     <button
                       type="submit"
-                      disabled={isSubmitting}
                       {...bloom}
-                      className="btn-bloom group inline-flex items-center justify-center gap-3 rounded-full bg-ink px-9 py-4 text-[11px] tracking-[0.3em] text-paper uppercase transition-opacity disabled:opacity-60"
+                      className="btn-bloom group inline-flex items-center justify-center gap-3 rounded-full bg-ink px-9 py-4 text-[11px] tracking-[0.3em] text-paper uppercase"
                     >
-                      {isSubmitting ? 'Sending' : 'Send enquiry'}
-                      {isSubmitting ? (
-                        <Loader2 className="h-4 w-4 animate-spin" />
-                      ) : (
-                        <ArrowRight className="h-4 w-4 transition-transform duration-500 group-hover:translate-x-1" />
-                      )}
+                      Send on WhatsApp
+                      <ArrowRight className="h-4 w-4 transition-transform duration-500 group-hover:translate-x-1" />
                     </button>
-                    <a
-                      href={whatsappHref}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onClick={(e) => {
-                        // Rebuild with the latest values at click time
-                        e.currentTarget.href = siteConfig.contact.whatsappUrl(
-                          buildWhatsAppMessage(getValues()),
-                        );
-                      }}
-                      className={cn(
-                        'text-[11px] tracking-[0.3em] uppercase underline-offset-8 transition-colors hover:text-ink hover:underline',
-                        phase === 'fallback' ? 'text-ink underline' : 'text-mute',
-                      )}
-                    >
-                      Or WhatsApp us
-                    </a>
                   </div>
                 </motion.form>
               )}
