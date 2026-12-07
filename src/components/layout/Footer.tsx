@@ -3,12 +3,18 @@
 import { useLenis } from 'lenis/react';
 import { motion, useScroll, useTransform } from 'motion/react';
 import Image from 'next/image';
+import Link from 'next/link';
 import { useRef } from 'react';
 import { EASE_CINEMA } from '@/components/ui/motion';
 import { navItems, siteConfig } from '@/config/site';
 import trienoxEmblem from '@/assets/developer/trienox-emblem.png';
 
 const WORDMARK = 'CINEFLORA';
+
+const legalLinks = [
+  { label: 'Privacy Policy', href: '/privacy' },
+  { label: 'Terms & Conditions', href: '/terms' },
+];
 
 export function Footer() {
   const lenis = useLenis();
@@ -44,7 +50,7 @@ export function Footer() {
             <ul className="space-y-3">
               {navItems.map((item) => (
                 <li key={item.href}>
-                  <a href={item.href} className={linkClass}>
+                  <a href={`/${item.href}`} className={linkClass}>
                     {item.label}
                   </a>
                 </li>
@@ -100,7 +106,20 @@ export function Footer() {
         </motion.div>
 
         <div className="mt-10 grid grid-cols-2 items-center gap-y-6 border-t border-white/10 pt-6 text-[11px] tracking-[0.2em] text-paper/40 uppercase sm:grid-cols-[1fr_auto_1fr]">
-          <p>© {new Date().getFullYear()} Cineflora Film&apos;s</p>
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-6">
+            <p>© {new Date().getFullYear()} Cineflora Film&apos;s</p>
+            <nav aria-label="Legal" className="flex flex-wrap gap-x-5 gap-y-2">
+              {legalLinks.map(({ label, href }) => (
+                <Link
+                  key={href}
+                  href={href}
+                  className="transition-colors duration-300 hover:text-paper"
+                >
+                  {label}
+                </Link>
+              ))}
+            </nav>
+          </div>
           {/* Developer credit */}
           <a
             href="https://trienox.vercel.app/"

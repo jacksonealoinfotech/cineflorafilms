@@ -9,5 +9,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: 'weekly',
       priority: 1,
     },
+    ...['/privacy', '/terms'].map((path) => ({
+      url: absoluteUrl(path),
+      lastModified: new Date('2026-12-07'),
+      changeFrequency: 'yearly' as const,
+      priority: 0.3,
+    })),
   ];
 }
