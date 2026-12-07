@@ -1,14 +1,6 @@
 'use client';
 
-import {
-  animate,
-  motion,
-  useInView,
-  useMotionValue,
-  useReducedMotion,
-  useSpring,
-  type HTMLMotionProps,
-} from 'motion/react';
+import { animate, motion, useInView, type HTMLMotionProps } from 'motion/react';
 import {
   useEffect,
   useRef,
@@ -20,6 +12,36 @@ import {
 import { cn } from '@/lib/utils';
 
 export const EASE_CINEMA = [0.16, 1, 0.3, 1] as const;
+export const EASE_CURTAIN = [0.76, 0, 0.24, 1] as const;
+
+/* -------------------------------------------------------------------------- */
+/*  bloom: spread onto any `.btn-bloom` element so its fill grows from the    */
+/*  exact point the pointer entered (and retreats to where it left).          */
+/* -------------------------------------------------------------------------- */
+
+const setBloomOrigin = (e: PointerEvent<HTMLElement>) => {
+  const r = e.currentTarget.getBoundingClientRect();
+  e.currentTarget.style.setProperty('--bx', `${e.clientX - r.left}px`);
+  e.currentTarget.style.setProperty('--by', `${e.clientY - r.top}px`);
+};
+export const bloom = { onPointerEnter: setBloomOrigin, onPointerLeave: setBloomOrigin };
+
+/* -------------------------------------------------------------------------- */
+/*  sheen: spread onto any `.glass-sheen` element for a light that tracks     */
+/*  the pointer across the glass.                                             */
+/* -------------------------------------------------------------------------- */
+
+export const sheen = {
+  onPointerMove: (e: PointerEvent<HTMLElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    e.currentTarget.style.setProperty('--mx', `${e.clientX - r.left}px`);
+    e.currentTarget.style.setProperty('--my', `${e.clientY - r.top}px`);
+    e.currentTarget.style.setProperty('--sheen', '1');
+  },
+  onPointerLeave: (e: PointerEvent<HTMLElement>) => {
+    e.currentTarget.style.setProperty('--sheen', '0');
+  },
+};
 
 /* -------------------------------------------------------------------------- */
 /*  SplitWords: each word rises out of a mask, staggered.                     */
@@ -87,7 +109,13 @@ export function Reveal({ delay = 0, y = 40, className, children, ...rest }: Reve
     <motion.div
       className={className}
       initial={{ opacity: 0, y, filter: 'blur(8px)' }}
-      whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+      // Clear the filter afterwards so nested glass keeps its backdrop blur
+      whileInView={{
+        opacity: 1,
+        y: 0,
+        filter: 'blur(0px)',
+        transitionEnd: { filter: 'none' },
+      }}
       viewport={{ once: true, amount: 0.2 }}
       transition={{ duration: 1, ease: EASE_CINEMA, delay }}
       {...rest}
@@ -98,45 +126,54 @@ export function Reveal({ delay = 0, y = 40, className, children, ...rest }: Reve
 }
 
 /* -------------------------------------------------------------------------- */
-/*  Magnetic: element leans toward the pointer.                               */
+/*  ImageReveal: two stacked shutters (ink, then accent) lift away while the  */
+/*  image settles from an over-scaled crop. Children should fill the box.     */
 /* -------------------------------------------------------------------------- */
 
-export function Magnetic({
+export function ImageReveal({
   children,
-  strength = 0.35,
   className,
+  delay = 0,
 }: {
   children: ReactNode;
-  strength?: number;
   className?: string;
+  delay?: number;
 }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const reduce = useReducedMotion();
-  const x = useMotionValue(0);
-  const y = useMotionValue(0);
-  const sx = useSpring(x, { stiffness: 220, damping: 16, mass: 0.4 });
-  const sy = useSpring(y, { stiffness: 220, damping: 16, mass: 0.4 });
-
-  const onMove = (e: PointerEvent<HTMLDivElement>) => {
-    if (reduce || e.pointerType !== 'mouse' || !ref.current) return;
-    const r = ref.current.getBoundingClientRect();
-    x.set((e.clientX - (r.left + r.width / 2)) * strength);
-    y.set((e.clientY - (r.top + r.height / 2)) * strength);
-  };
-  const reset = () => {
-    x.set(0);
-    y.set(0);
-  };
-
   return (
     <motion.div
-      ref={ref}
-      className={cn('inline-flex', className)}
-      style={{ x: sx, y: sy }}
-      onPointerMove={onMove}
-      onPointerLeave={reset}
+      className={cn('relative overflow-hidden', className)}
+      initial="hidden"
+      whileInView="visible"
+      viewport={{ once: true, amount: 0.25 }}
     >
-      {children}
+      <motion.div
+        className="absolute inset-0"
+        variants={{
+          hidden: { scale: 1.35 },
+          visible: { scale: 1, transition: { duration: 1.8, ease: EASE_CINEMA, delay } },
+        }}
+      >
+        {children}
+      </motion.div>
+      <motion.div
+        aria-hidden="true"
+        className="absolute inset-0 z-10 origin-top bg-accent"
+        variants={{
+          hidden: { scaleY: 1 },
+          visible: {
+            scaleY: 0,
+            transition: { duration: 1, ease: EASE_CURTAIN, delay: delay + 0.18 },
+          },
+        }}
+      />
+      <motion.div
+        aria-hidden="true"
+        className="absolute inset-0 z-10 origin-top bg-ink"
+        variants={{
+          hidden: { scaleY: 1 },
+          visible: { scaleY: 0, transition: { duration: 1, ease: EASE_CURTAIN, delay } },
+        }}
+      />
     </motion.div>
   );
 }
@@ -176,37 +213,49 @@ export function SectionHeading({
   eyebrow,
   title,
   accent,
-  tamil,
   align = 'left',
+  tone = 'light',
   className,
 }: {
   eyebrow: string;
   title: string;
-  accent: string;
-  tamil?: string;
+  accent?: string;
   align?: 'left' | 'center';
+  /** Use "dark" on ink-coloured sections. */
+  tone?: 'light' | 'dark';
   className?: string;
 }) {
+  const dark = tone === 'dark';
   return (
     <div className={cn(align === 'center' && 'mx-auto text-center', className)}>
       <Reveal
-        y={16}
+        y={12}
         className={cn(
-          'mb-4 flex items-center gap-3',
+          'mb-6 flex items-center gap-3 text-[11px] font-medium tracking-[0.3em] uppercase',
+          dark ? 'text-paper/50' : 'text-mute',
           align === 'center' && 'justify-center',
         )}
       >
-        <span className="h-px w-10 bg-champagne/60" />
-        <span className="eyebrow">{eyebrow}</span>
-        {tamil && (
-          <span className="hidden font-tamil text-xs text-champagne/60 sm:inline">
-            · {tamil}
-          </span>
-        )}
+        <span className="h-1.5 w-1.5 rounded-full bg-accent" />
+        {eyebrow}
       </Reveal>
-      <h2 className="font-serif text-4xl leading-[1.02] font-medium text-ivory sm:text-5xl md:text-6xl lg:text-7xl">
-        <SplitWords text={title} />{' '}
-        <SplitWords text={accent} delay={0.15} wordClassName="italic text-gold" />
+      <h2
+        className={cn(
+          'font-serif text-4xl leading-[1.05] font-light tracking-tight sm:text-5xl lg:text-6xl',
+          dark ? 'text-paper' : 'text-ink',
+        )}
+      >
+        <SplitWords text={title} />
+        {accent && (
+          <>
+            {' '}
+            <SplitWords
+              text={accent}
+              delay={0.12}
+              wordClassName={cn('italic', dark ? 'text-paper/45' : 'text-mute')}
+            />
+          </>
+        )}
       </h2>
     </div>
   );

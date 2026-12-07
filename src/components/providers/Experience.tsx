@@ -37,7 +37,7 @@ function ScrollProgress() {
     <motion.div
       aria-hidden="true"
       style={{ scaleX }}
-      className="fixed inset-x-0 top-0 z-[70] h-[2px] origin-left bg-gradient-to-r from-gold-deep via-champagne to-gold-light"
+      className="fixed inset-x-0 top-0 z-[70] h-[2px] origin-left bg-accent"
     />
   );
 }
@@ -65,7 +65,6 @@ export function Experience({ children }: { children: ReactNode }) {
           <Preloader onComplete={finishIntro} />
           <ScrollProgress />
           <LensCursor />
-          <div className="film-grain" aria-hidden="true" />
           {children}
         </IntroContext.Provider>
       </ReactLenis>

@@ -1,126 +1,113 @@
 'use client';
 
 import { useLenis } from 'lenis/react';
-import { ArrowUp } from 'lucide-react';
-import { motion } from 'motion/react';
-import {
-  InstagramIcon,
-  Monogram,
-  WhatsAppIcon,
-  YouTubeIcon,
-} from '@/components/ui/icons';
-import { EASE_CINEMA, Magnetic } from '@/components/ui/motion';
+import { motion, useScroll, useTransform } from 'motion/react';
+import { useRef } from 'react';
+import { EASE_CINEMA } from '@/components/ui/motion';
 import { navItems, siteConfig } from '@/config/site';
 
 const WORDMARK = 'CINEFLORA';
 
 export function Footer() {
   const lenis = useLenis();
+  const ref = useRef<HTMLElement>(null);
+  // Content rises out from under the previous section as the footer scrolls in
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ['start end', 'end end'],
+  });
+  const innerY = useTransform(scrollYProgress, [0, 1], ['-25%', '0%']);
+
   const socials = [
-    { label: 'Instagram', href: siteConfig.social.instagram, Icon: InstagramIcon },
-    { label: 'YouTube', href: siteConfig.social.youtube, Icon: YouTubeIcon },
-    { label: 'WhatsApp', href: siteConfig.contact.whatsappUrl(), Icon: WhatsAppIcon },
+    { label: 'Instagram', href: siteConfig.social.instagram },
+    { label: 'YouTube', href: siteConfig.social.youtube },
+    { label: 'WhatsApp', href: siteConfig.contact.whatsappUrl() },
   ];
+  const linkClass = 'text-paper/60 transition-colors duration-300 hover:text-paper';
 
   return (
-    <footer className="relative overflow-hidden border-t border-white/10 bg-obsidian px-5 pt-20 pb-8 sm:px-10">
-      <div className="bg-kolam pointer-events-none absolute inset-0 [mask-image:linear-gradient(to_top,black,transparent)] opacity-40" />
-      <div className="relative mx-auto max-w-7xl">
-        <div className="grid gap-12 md:grid-cols-12">
-          <div className="md:col-span-5">
-            <div className="flex items-center gap-3.5">
-              <Monogram className="h-12 w-12" />
-              <div>
-                <p className="font-serif text-xl font-semibold tracking-[0.2em] text-ivory">
-                  CINEFLORA FILM&apos;S
-                </p>
-                <p className="text-[10px] tracking-[0.25em] text-muted uppercase">
-                  {siteConfig.tagline}
-                </p>
-              </div>
-            </div>
-            <p className="mt-6 font-tamil text-lg text-gold-light">
-              ஒவ்வொரு கணமும் ஒரு கதை
-            </p>
-            <p className="mt-1 text-sm text-ivory/55">Every moment is a story.</p>
-          </div>
+    <footer
+      ref={ref}
+      id="site-footer"
+      className="overflow-hidden bg-ink px-6 pt-32 pb-8 text-paper sm:px-10"
+    >
+      <motion.div className="mx-auto max-w-[90rem]" style={{ y: innerY }}>
+        <div className="grid gap-16 lg:grid-cols-12">
+          <p className="font-serif text-4xl leading-[1.1] font-light sm:text-5xl lg:col-span-6">
+            Let&apos;s create something{' '}
+            <span className="text-paper/45 italic">timeless.</span>
+          </p>
 
-          <nav aria-label="Footer" className="md:col-span-3">
-            <p className="eyebrow mb-5">Explore</p>
-            <ul className="space-y-3 text-sm text-ivory/70">
+          <div className="grid grid-cols-2 gap-10 text-sm sm:grid-cols-[1fr_1fr_auto] lg:col-span-6 lg:col-start-7">
+            <ul className="space-y-3">
               {navItems.map((item) => (
                 <li key={item.href}>
-                  <a
-                    href={item.href}
-                    className="group inline-flex items-center gap-2 transition-colors hover:text-champagne"
-                  >
-                    <span className="h-px w-0 bg-champagne transition-all duration-300 group-hover:w-4" />
+                  <a href={item.href} className={linkClass}>
                     {item.label}
                   </a>
                 </li>
               ))}
             </ul>
-          </nav>
-
-          <div className="md:col-span-4">
-            <p className="eyebrow mb-5">Say vanakkam</p>
-            <a
-              href={`mailto:${siteConfig.contact.email}`}
-              className="block font-serif text-2xl text-ivory transition-colors hover:text-champagne"
-            >
-              {siteConfig.contact.email}
-            </a>
-            <p className="mt-2 text-sm text-ivory/55">{siteConfig.contact.serviceArea}</p>
-            <div className="mt-6 flex gap-3">
-              {socials.map(({ label, href, Icon }) => (
-                <Magnetic key={label} strength={0.5}>
+            <ul className="space-y-3">
+              {socials.map(({ label, href }) => (
+                <li key={label}>
                   <a
                     href={href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    aria-label={label}
-                    className="glass flex h-12 w-12 items-center justify-center rounded-full text-ivory transition-colors hover:border-champagne/50 hover:text-champagne"
+                    className={linkClass}
                   >
-                    <Icon className="h-5 w-5" />
+                    {label}
                   </a>
-                </Magnetic>
+                </li>
               ))}
+            </ul>
+            <div className="col-span-2 space-y-3 sm:col-span-1">
+              <a
+                href={`mailto:${siteConfig.contact.email}`}
+                className={`block ${linkClass}`}
+              >
+                {siteConfig.contact.email}
+              </a>
+              <p className="text-paper/40">{siteConfig.contact.base}</p>
             </div>
           </div>
         </div>
 
-        {/* Giant wordmark */}
-        <div className="mt-20 flex overflow-hidden select-none" aria-hidden="true">
+        {/* The row (not each clipped letter) watches visibility, so it always triggers */}
+        <motion.div
+          className="mt-32 flex overflow-hidden select-none"
+          aria-hidden="true"
+          initial="hidden"
+          whileInView="show"
+          viewport={{ once: true, amount: 0.3 }}
+          transition={{ staggerChildren: 0.05 }}
+        >
           {WORDMARK.split('').map((letter, i) => (
             <motion.span
               key={`${letter}-${i}`}
-              className="text-gold flex-1 text-center font-serif text-[15.5vw] leading-[0.85] font-semibold xl:text-[13.5rem]"
-              initial={{ y: '100%', opacity: 0 }}
-              whileInView={{ y: '0%', opacity: 1 }}
-              viewport={{ once: true, amount: 0.5 }}
-              transition={{ duration: 1.1, ease: EASE_CINEMA, delay: i * 0.05 }}
+              className="flex-1 text-center font-serif text-[15vw] leading-[0.85] font-light xl:text-[13rem]"
+              variants={{
+                hidden: { y: '100%' },
+                show: { y: '0%', transition: { duration: 1.2, ease: EASE_CINEMA } },
+              }}
             >
               {letter}
             </motion.span>
           ))}
-        </div>
+        </motion.div>
 
-        <div className="mt-8 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-6 text-xs text-muted sm:flex-row">
-          <p>© {new Date().getFullYear()} Cineflora Film&apos;s. All rights reserved.</p>
-          <Magnetic>
-            <button
-              type="button"
-              onClick={() => lenis?.scrollTo(0, { duration: 2.2 })}
-              className="group flex items-center gap-3 tracking-[0.25em] uppercase transition-colors hover:text-champagne"
-            >
-              Back to top
-              <span className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 transition-colors group-hover:border-champagne">
-                <ArrowUp className="h-4 w-4 transition-transform group-hover:-translate-y-0.5" />
-              </span>
-            </button>
-          </Magnetic>
+        <div className="mt-10 flex items-center justify-between border-t border-white/10 pt-6 text-[11px] tracking-[0.2em] text-paper/40 uppercase">
+          <p>© {new Date().getFullYear()} Cineflora Film&apos;s</p>
+          <button
+            type="button"
+            onClick={() => lenis?.scrollTo(0, { duration: 2.2 })}
+            className="transition-colors hover:text-paper"
+          >
+            Back to top ↑
+          </button>
         </div>
-      </div>
+      </motion.div>
     </footer>
   );
 }

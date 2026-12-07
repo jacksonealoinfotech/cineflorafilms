@@ -1,3 +1,4 @@
+import { FloatingDock } from '@/components/layout/FloatingDock';
 import { Footer } from '@/components/layout/Footer';
 import { Header } from '@/components/layout/Header';
 import { Booking } from '@/components/sections/Booking';
@@ -8,7 +9,6 @@ import { Portfolio } from '@/components/sections/Portfolio';
 import { Services } from '@/components/sections/Services';
 import { Testimonials } from '@/components/sections/Testimonials';
 import { Traditions } from '@/components/sections/Traditions';
-import { VelocityMarquee } from '@/components/sections/VelocityMarquee';
 import { getInstagramFeed } from '@/lib/instagram';
 
 export default async function HomePage() {
@@ -19,7 +19,6 @@ export default async function HomePage() {
       <Header />
       <main id="main">
         <Hero />
-        <VelocityMarquee />
         <Manifesto />
         <Portfolio />
         <Traditions />
@@ -29,6 +28,7 @@ export default async function HomePage() {
         <Booking />
       </main>
       <Footer />
+      <FloatingDock />
     </>
   );
 }

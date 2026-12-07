@@ -34,8 +34,8 @@ const tamil = Noto_Serif_Tamil({
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  themeColor: '#0A0A0C',
-  colorScheme: 'dark',
+  themeColor: '#FFFFFF',
+  colorScheme: 'light',
 };
 
 const title = "Cineflora Film's | Tamil Wedding Photography & Cinema, Tamil Nadu";
@@ -90,7 +90,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       className={`${jakarta.variable} ${cormorant.variable} ${tamil.variable}`}
       suppressHydrationWarning
     >
-      <body className="min-h-screen bg-obsidian font-sans text-ivory antialiased">
+      <body className="min-h-screen bg-paper font-sans text-ink antialiased">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
@@ -99,7 +99,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         />
         <a
           href="#main"
-          className="fixed top-3 left-3 z-[300] -translate-y-24 rounded-lg bg-champagne px-4 py-2 text-sm font-semibold text-obsidian focus:translate-y-0"
+          className="fixed top-3 left-3 z-[300] -translate-y-24 rounded-lg bg-ink px-4 py-2 text-sm font-semibold text-paper focus:translate-y-0"
         >
           Skip to content
         </a>

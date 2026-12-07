@@ -74,27 +74,40 @@ export function LensCursor() {
   if (!enabled) return null;
 
   const label = LABELS[mode];
-  const size = label ? 88 : mode === 'link' ? 46 : 22;
+  const size = label ? 92 : mode === 'link' ? 56 : 26;
 
   return (
     <>
-      {/* Precise dot */}
+      {/* Precise accent dot */}
       <motion.div
         aria-hidden="true"
-        className="pointer-events-none fixed top-0 left-0 z-[200] h-1.5 w-1.5 rounded-full bg-champagne"
+        className="pointer-events-none fixed top-0 left-0 z-[200] h-1.5 w-1.5 rounded-full bg-accent"
         style={{ x, y, translateX: '-50%', translateY: '-50%' }}
-        animate={{ opacity: hidden || label ? 0 : 1 }}
+        animate={{ opacity: hidden || label ? 0 : 1, scale: mode === 'link' ? 0 : 1 }}
       />
-      {/* Trailing lens */}
+      {/* Trailing lens: difference-blended so it inverts over white and photos alike */}
       <motion.div
         aria-hidden="true"
-        className="pointer-events-none fixed top-0 left-0 z-[199] flex items-center justify-center rounded-full border border-champagne/80 backdrop-blur-[2px]"
+        className="pointer-events-none fixed top-0 left-0 z-[199] rounded-full border border-white mix-blend-difference"
         style={{ x: sx, y: sy, translateX: '-50%', translateY: '-50%' }}
         animate={{
-          width: size,
-          height: size,
-          opacity: hidden ? 0 : 1,
-          backgroundColor: label ? 'rgba(212,175,55,0.94)' : 'rgba(212,175,55,0)',
+          width: label ? 0 : size,
+          height: label ? 0 : size,
+          opacity: hidden || label ? 0 : 1,
+          backgroundColor:
+            mode === 'link' ? 'rgba(255,255,255,1)' : 'rgba(255,255,255,0)',
+        }}
+        transition={{ type: 'spring', stiffness: 380, damping: 28 }}
+      />
+      {/* Labelled disc for view / play / drag */}
+      <motion.div
+        aria-hidden="true"
+        className="pointer-events-none fixed top-0 left-0 z-[199] flex items-center justify-center rounded-full bg-accent shadow-xl shadow-accent/30"
+        style={{ x: sx, y: sy, translateX: '-50%', translateY: '-50%' }}
+        animate={{
+          width: label ? size : 0,
+          height: label ? size : 0,
+          opacity: hidden || !label ? 0 : 1,
         }}
         transition={{ type: 'spring', stiffness: 380, damping: 28 }}
       >
@@ -102,11 +115,11 @@ export function LensCursor() {
           {label && (
             <motion.span
               key={label}
-              className="text-[10px] font-bold tracking-[0.2em] text-obsidian uppercase"
-              initial={{ opacity: 0, scale: 0.6 }}
-              animate={{ opacity: 1, scale: 1 }}
+              className="text-[10px] font-bold tracking-[0.2em] text-paper uppercase"
+              initial={{ opacity: 0, scale: 0.6, rotate: -20 }}
+              animate={{ opacity: 1, scale: 1, rotate: 0 }}
               exit={{ opacity: 0, scale: 0.6 }}
-              transition={{ duration: 0.18 }}
+              transition={{ duration: 0.2 }}
             >
               {label}
             </motion.span>

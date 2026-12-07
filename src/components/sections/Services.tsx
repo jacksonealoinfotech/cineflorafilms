@@ -1,158 +1,131 @@
 'use client';
 
-import {
-  Camera,
-  Check,
-  Clapperboard,
-  Heart,
-  Sparkles,
-  type LucideIcon,
-} from 'lucide-react';
-import { motion } from 'motion/react';
-import type { PointerEvent } from 'react';
-import { EASE_CINEMA, Reveal, SectionHeading } from '@/components/ui/motion';
-import { services, type ServiceOffering } from '@/content';
+import { ArrowUpRight } from 'lucide-react';
+import { AnimatePresence, motion, useMotionValue, useSpring } from 'motion/react';
+import Image from 'next/image';
+import { useRef, useState, type PointerEvent } from 'react';
+import { EASE_CINEMA, SectionHeading } from '@/components/ui/motion';
+import { services } from '@/content';
+import { media } from '@/content/media';
 
-const icons: Record<ServiceOffering['icon'], LucideIcon> = {
-  rings: Heart,
-  camera: Camera,
-  film: Clapperboard,
-  sparkle: Sparkles,
-};
-
-const process = [
-  {
-    step: 'Consult',
-    tamil: 'ஆலோசனை',
-    text: 'A coffee or video call to learn your family, rituals and vision.',
-  },
-  {
-    step: 'Plan',
-    tamil: 'திட்டம்',
-    text: 'A muhurtham-aware shot list, crew plan and location recce.',
-  },
-  {
-    step: 'Capture',
-    tamil: 'படப்பிடிப்பு',
-    text: 'Discreet multi-camera coverage with cinema lenses and drones.',
-  },
-  {
-    step: 'Deliver',
-    tamil: 'வழங்கல்',
-    text: 'Sneak peeks in 48 hours, reels in 72 hours, the film in 6 weeks.',
-  },
+/** One preview photo per service row, in the same order as `services`. */
+const previews = [
+  media.coupleReception,
+  media.brideEditorial,
+  media.maalaiMaatral,
+  media.coupleGarden,
 ];
 
-function SpotlightCard({ service, index }: { service: ServiceOffering; index: number }) {
-  const Icon = icons[service.icon];
-
-  const onMove = (e: PointerEvent<HTMLElement>) => {
-    const r = e.currentTarget.getBoundingClientRect();
-    e.currentTarget.style.setProperty('--mx', `${e.clientX - r.left}px`);
-    e.currentTarget.style.setProperty('--my', `${e.clientY - r.top}px`);
-    e.currentTarget.style.setProperty('--ring-o', '1');
-  };
-  const onLeave = (e: PointerEvent<HTMLElement>) => {
-    e.currentTarget.style.setProperty('--ring-o', '0.4');
-  };
-
-  return (
-    <motion.article
-      onPointerMove={onMove}
-      onPointerLeave={onLeave}
-      className="gold-ring group relative flex flex-col justify-between overflow-hidden rounded-[1.5rem] bg-surface/70 p-7"
-      initial={{ opacity: 0, y: 60 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.25 }}
-      transition={{ duration: 1, ease: EASE_CINEMA, delay: index * 0.1 }}
-    >
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100"
-        style={{
-          background:
-            'radial-gradient(500px circle at var(--mx, 50%) var(--my, 50%), rgba(212,175,55,0.10), transparent 45%)',
-        }}
-      />
-      <div className="relative">
-        <div className="mb-8 flex items-center justify-between">
-          <span className="flex h-12 w-12 items-center justify-center rounded-xl border border-champagne/30 bg-champagne/10 text-champagne transition-all duration-500 group-hover:rotate-[-8deg] group-hover:bg-champagne group-hover:text-obsidian">
-            <Icon className="h-5 w-5" />
-          </span>
-          <span className="font-serif text-5xl text-white/[0.06] transition-colors duration-500 group-hover:text-champagne/20">
-            {service.index}
-          </span>
-        </div>
-        <span className="text-[11px] tracking-[0.25em] text-muted uppercase">
-          {service.eyebrow}
-        </span>
-        <h3 className="mt-2 mb-3 font-serif text-2xl leading-tight text-ivory sm:text-[1.7rem]">
-          {service.title}
-        </h3>
-        <p className="mb-6 text-sm leading-relaxed text-ivory/65">
-          {service.description}
-        </p>
-      </div>
-      <ul className="relative space-y-2.5 border-t border-white/10 pt-5 text-xs text-ivory/80">
-        {service.features.map((f) => (
-          <li key={f} className="flex items-center gap-2.5">
-            <Check className="h-3.5 w-3.5 shrink-0 text-champagne" />
-            {f}
-          </li>
-        ))}
-      </ul>
-    </motion.article>
-  );
-}
-
 export function Services() {
+  const listRef = useRef<HTMLDivElement>(null);
+  const [active, setActive] = useState<number | null>(null);
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
+  const sx = useSpring(x, { stiffness: 160, damping: 22, mass: 0.5 });
+  const sy = useSpring(y, { stiffness: 160, damping: 22, mass: 0.5 });
+
+  const onMove = (e: PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== 'mouse' || !listRef.current) return;
+    const r = listRef.current.getBoundingClientRect();
+    x.set(e.clientX - r.left);
+    y.set(e.clientY - r.top);
+  };
+
   return (
     <section
       id="services"
-      className="relative border-y border-white/5 bg-charcoal/70 px-5 py-28 sm:px-10 sm:py-36"
+      className="relative overflow-hidden bg-bone px-6 py-36 sm:px-10 sm:py-52"
     >
-      <div className="mx-auto max-w-7xl">
+      <div
+        aria-hidden="true"
+        className="orb top-[30%] left-[-10%] h-[36vw] w-[36vw] bg-accent/10"
+      />
+      <div
+        aria-hidden="true"
+        className="orb right-[-8%] bottom-[0%] h-[30vw] w-[30vw] bg-amber-300/25 [animation-delay:-9s]"
+      />
+      <div className="relative mx-auto max-w-[90rem]">
         <SectionHeading
-          align="center"
-          eyebrow="What We Create"
-          tamil="சேவைகள்"
-          title="Bespoke"
-          accent="studio offerings"
-          className="mb-6 max-w-3xl"
+          eyebrow="Services"
+          title="What we"
+          accent="create"
+          className="mb-16 lg:mb-24"
         />
-        <Reveal className="mx-auto mb-16 max-w-xl text-center text-sm font-light text-ivory/65 sm:text-base">
-          Every commission is shaped around your family, your rituals and your story, with
-          cinema optics, editorial direction and a colour grade made for skin and silk.
-        </Reveal>
 
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-4">
-          {services.map((service, i) => (
-            <SpotlightCard key={service.title} service={service} index={i} />
-          ))}
-        </div>
+        <div
+          ref={listRef}
+          className="relative"
+          onPointerMove={onMove}
+          onPointerLeave={() => setActive(null)}
+        >
+          <ul className="isolate border-t border-ink/10">
+            {services.map((service, i) => (
+              <motion.li
+                key={service.title}
+                onPointerEnter={() => setActive(i)}
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.5 }}
+                transition={{ duration: 1, ease: EASE_CINEMA, delay: i * 0.08 }}
+                className="group relative grid grid-cols-12 items-baseline gap-4 border-b border-ink/10 px-2 py-10 sm:px-6 sm:py-12"
+              >
+                {/* Glass highlight glides to whichever row is hovered */}
+                {active === i && (
+                  <motion.span
+                    layoutId="service-highlight"
+                    aria-hidden="true"
+                    className="glass absolute inset-x-0 inset-y-2 -z-10 hidden rounded-[1.5rem] lg:block"
+                    transition={{ type: 'spring', stiffness: 260, damping: 30 }}
+                  />
+                )}
+                <span className="col-span-2 text-[11px] tracking-[0.2em] text-mute tabular-nums sm:col-span-1">
+                  {service.index}
+                </span>
+                <h3 className="col-span-10 font-serif text-3xl font-light text-ink transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-3 sm:text-4xl lg:col-span-6 lg:text-5xl">
+                  {service.title}
+                </h3>
+                <p className="col-span-10 col-start-3 text-sm leading-relaxed text-mute sm:col-start-2 lg:col-span-4 lg:col-start-8">
+                  {service.description}
+                </p>
+                <span className="hidden justify-self-end lg:col-span-1 lg:flex">
+                  <ArrowUpRight className="h-5 w-5 text-ink/30 transition-all duration-500 group-hover:rotate-45 group-hover:text-accent" />
+                </span>
+              </motion.li>
+            ))}
+          </ul>
 
-        {/* Process timeline */}
-        <div className="relative mt-24 grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
+          {/* Floating preview that trails the cursor */}
           <motion.div
             aria-hidden="true"
-            className="absolute top-[11px] right-0 left-0 hidden h-px origin-left bg-gradient-to-r from-champagne via-champagne/40 to-transparent lg:block"
-            initial={{ scaleX: 0 }}
-            whileInView={{ scaleX: 1 }}
-            viewport={{ once: true, amount: 0.6 }}
-            transition={{ duration: 1.8, ease: EASE_CINEMA }}
-          />
-          {process.map((p, i) => (
-            <Reveal key={p.step} delay={0.2 + i * 0.15} y={24} className="relative">
-              <span className="relative z-10 mb-6 flex h-6 w-6 items-center justify-center rounded-full border border-champagne bg-obsidian">
-                <span className="h-2 w-2 rounded-full bg-champagne" />
-              </span>
-              <p className="text-[11px] tracking-[0.3em] text-champagne uppercase">
-                0{i + 1} · {p.step}
-              </p>
-              <p className="mt-1 font-tamil text-sm text-ivory/40">{p.tamil}</p>
-              <p className="mt-3 text-sm leading-relaxed text-ivory/70">{p.text}</p>
-            </Reveal>
-          ))}
+            className="glass pointer-events-none absolute top-0 left-0 z-10 hidden h-80 w-64 -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-[1.75rem] p-2 lg:block"
+            style={{ x: sx, y: sy }}
+            animate={{
+              opacity: active === null ? 0 : 1,
+              scale: active === null ? 0.6 : 1,
+            }}
+            transition={{ duration: 0.5, ease: EASE_CINEMA }}
+          >
+            <AnimatePresence initial={false}>
+              {active !== null && previews[active] && (
+                <motion.div
+                  key={active}
+                  className="absolute inset-2 overflow-hidden rounded-[1.25rem]"
+                  initial={{ clipPath: 'inset(100% 0 0 0)' }}
+                  animate={{ clipPath: 'inset(0% 0 0 0)' }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.6, ease: [0.76, 0, 0.24, 1] }}
+                >
+                  <Image
+                    src={previews[active]}
+                    alt=""
+                    fill
+                    sizes="14rem"
+                    className="object-cover"
+                  />
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </motion.div>
         </div>
       </div>
     </section>

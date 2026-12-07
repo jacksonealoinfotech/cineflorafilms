@@ -1,10 +1,11 @@
 'use client';
 
 import { useLenis } from 'lenis/react';
+import { ArrowUpRight } from 'lucide-react';
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'motion/react';
 import { useEffect, useState } from 'react';
-import { InstagramIcon, Monogram, WhatsAppIcon } from '@/components/ui/icons';
-import { EASE_CINEMA, Magnetic } from '@/components/ui/motion';
+import { Monogram } from '@/components/ui/icons';
+import { bloom, EASE_CINEMA } from '@/components/ui/motion';
 import { navItems, siteConfig } from '@/config/site';
 import { cn } from '@/lib/utils';
 import { useIntroComplete } from '../providers/Experience';
@@ -61,38 +62,41 @@ export function Header() {
   return (
     <>
       <motion.header
-        className="fixed inset-x-0 top-0 z-50 px-4 pt-4 sm:px-8"
-        initial={{ y: -120, opacity: 0 }}
-        animate={{ y: intro && !hidden ? 0 : -120, opacity: intro ? 1 : 0 }}
+        className="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-6 sm:pt-5"
+        initial={{ y: -100, opacity: 0 }}
+        animate={{ y: intro && !hidden ? 0 : -110, opacity: intro ? 1 : 0 }}
         transition={{ duration: 0.8, ease: EASE_CINEMA, delay: hidden ? 0 : 0.6 }}
       >
-        <div
+        {/* Floating glass capsule that tightens once the page scrolls */}
+        <motion.div
           className={cn(
-            'mx-auto flex max-w-7xl items-center justify-between rounded-2xl px-4 py-3 transition-all duration-500 sm:px-5',
-            scrolled || menuOpen
-              ? 'glass shadow-2xl shadow-black/40'
-              : 'border border-transparent bg-transparent',
+            'mx-auto flex h-16 items-center justify-between rounded-full pr-2 pl-5 transition-[background,box-shadow,border-color] duration-500 sm:pl-6',
+            menuOpen
+              ? 'border border-white/15'
+              : scrolled
+                ? 'glass'
+                : 'border border-transparent',
           )}
+          animate={{ maxWidth: scrolled && !menuOpen ? 1080 : 1440 }}
+          transition={{ duration: 0.7, ease: EASE_CINEMA }}
         >
           <a
             href="#home"
-            className="group flex items-center gap-3"
+            className={cn(
+              'group flex items-center gap-3 transition-colors',
+              menuOpen ? 'text-paper' : 'text-ink',
+            )}
             aria-label="Cineflora Film's home"
           >
-            <Monogram className="h-10 w-11 transition-transform duration-500 group-hover:scale-110 group-hover:-rotate-6" />
-            <span className="flex flex-col">
-              <span className="font-serif text-lg leading-none font-semibold tracking-[0.2em] text-ivory sm:text-xl">
-                CINEFLORA
-              </span>
-              <span className="mt-1 text-[9px] font-medium tracking-[0.4em] text-champagne uppercase">
-                Film&apos;s Studio
-              </span>
+            <Monogram className="h-8 w-9 transition-transform duration-700 group-hover:-rotate-6" />
+            <span className="font-serif text-lg font-light tracking-[0.32em]">
+              CINEFLORA
             </span>
           </a>
 
           <nav
             aria-label="Primary"
-            className="hidden items-center gap-1 text-[11px] font-medium tracking-[0.2em] text-ivory/80 uppercase lg:flex"
+            className="hidden items-center gap-1 text-[11px] tracking-[0.2em] text-ink/60 uppercase lg:flex"
           >
             {navItems.map((item) => {
               const isActive = active === item.href.slice(1);
@@ -101,14 +105,14 @@ export function Header() {
                   key={item.href}
                   href={item.href}
                   className={cn(
-                    'relative rounded-full px-4 py-2 transition-colors hover:text-champagne',
-                    isActive && 'text-obsidian hover:text-obsidian',
+                    'relative rounded-full px-4 py-2.5 transition-colors duration-300 hover:text-ink',
+                    isActive && 'text-ink',
                   )}
                 >
                   {isActive && (
                     <motion.span
                       layoutId="nav-pill"
-                      className="absolute inset-0 -z-10 rounded-full bg-champagne"
+                      className="absolute inset-0 -z-10 rounded-full border border-white bg-white/80 shadow-[0_6px_20px_-8px_rgba(0,0,0,0.25)]"
                       transition={{ type: 'spring', stiffness: 380, damping: 32 }}
                     />
                   )}
@@ -118,16 +122,17 @@ export function Header() {
             })}
           </nav>
 
-          <div className="flex items-center gap-3">
-            <Magnetic className="hidden sm:inline-flex">
-              <a
-                href="#booking"
-                className="group relative inline-flex items-center gap-2 overflow-hidden rounded-xl bg-champagne px-5 py-2.5 text-[11px] font-semibold tracking-[0.18em] text-obsidian uppercase shadow-lg shadow-champagne/20"
-              >
-                <span className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/50 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
-                <span className="relative">Book a Date</span>
-              </a>
-            </Magnetic>
+          <div className="flex items-center gap-2">
+            <a
+              href="#booking"
+              {...bloom}
+              className="btn-bloom group hidden items-center gap-2.5 rounded-full bg-ink py-3 pr-3 pl-5 text-[11px] tracking-[0.2em] text-paper uppercase sm:inline-flex"
+            >
+              Enquire
+              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-paper/15 transition-transform duration-500 group-hover:rotate-45">
+                <ArrowUpRight className="h-3 w-3" />
+              </span>
+            </a>
 
             <button
               type="button"
@@ -135,85 +140,76 @@ export function Header() {
               aria-expanded={menuOpen}
               aria-controls="mobile-menu"
               aria-label={menuOpen ? 'Close menu' : 'Open menu'}
-              className="relative flex h-11 w-11 items-center justify-center rounded-xl border border-white/10 bg-white/5 lg:hidden"
+              className={cn(
+                'relative flex h-12 w-12 items-center justify-center rounded-full lg:hidden',
+                menuOpen ? 'bg-white/10' : 'bg-ink',
+              )}
             >
-              <span className="sr-only">Menu</span>
               <motion.span
-                className="absolute h-px w-5 bg-ivory"
-                animate={menuOpen ? { rotate: 45, y: 0 } : { rotate: 0, y: -4 }}
+                className="absolute h-px w-5 bg-paper"
+                animate={menuOpen ? { rotate: 45, y: 0 } : { rotate: 0, y: -3.5 }}
               />
               <motion.span
-                className="absolute h-px w-5 bg-ivory"
-                animate={menuOpen ? { rotate: -45, y: 0 } : { rotate: 0, y: 4 }}
+                className="absolute h-px w-5 bg-paper"
+                animate={menuOpen ? { rotate: -45, y: 0 } : { rotate: 0, y: 3.5 }}
               />
             </button>
           </div>
-        </div>
+        </motion.div>
       </motion.header>
 
       <AnimatePresence>
         {menuOpen && (
           <motion.div
             id="mobile-menu"
-            className="fixed inset-0 z-40 flex flex-col justify-between bg-obsidian px-6 pt-32 pb-10 lg:hidden"
-            initial={{ clipPath: 'circle(0% at calc(100% - 46px) 46px)' }}
-            animate={{ clipPath: 'circle(150% at calc(100% - 46px) 46px)' }}
-            exit={{ clipPath: 'circle(0% at calc(100% - 46px) 46px)' }}
+            className="fixed inset-0 z-40 flex flex-col justify-between bg-ink px-6 pt-32 pb-10 text-paper lg:hidden"
+            initial={{ clipPath: 'inset(0 0 100% 0)' }}
+            animate={{ clipPath: 'inset(0 0 0% 0)' }}
+            exit={{ clipPath: 'inset(0 0 100% 0)' }}
             transition={{ duration: 0.8, ease: [0.76, 0, 0.24, 1] }}
           >
-            <div className="bg-kolam pointer-events-none absolute inset-0 opacity-60" />
-            <nav aria-label="Mobile" className="relative flex flex-col gap-2">
-              {[...navItems, { label: 'Book a Date', href: '#booking' }].map(
-                (item, i) => (
-                  <div key={item.href} className="overflow-hidden">
-                    <motion.a
-                      href={item.href}
-                      onClick={() => setMenuOpen(false)}
-                      className="flex items-baseline gap-4 py-1 font-serif text-5xl text-ivory sm:text-6xl"
-                      initial={{ y: '110%' }}
-                      animate={{ y: 0 }}
-                      exit={{ y: '110%' }}
-                      transition={{
-                        duration: 0.7,
-                        ease: EASE_CINEMA,
-                        delay: 0.25 + i * 0.06,
-                      }}
-                    >
-                      <span className="font-sans text-xs text-champagne">0{i + 1}</span>
-                      {item.label}
-                    </motion.a>
-                  </div>
-                ),
-              )}
+            <nav aria-label="Mobile" className="flex flex-col gap-3">
+              {[...navItems, { label: 'Enquire', href: '#booking' }].map((item, i) => (
+                <div key={item.href} className="overflow-hidden">
+                  <motion.a
+                    href={item.href}
+                    onClick={() => setMenuOpen(false)}
+                    className="block py-1 font-serif text-5xl font-light"
+                    initial={{ y: '110%' }}
+                    animate={{ y: 0 }}
+                    exit={{ y: '110%' }}
+                    transition={{
+                      duration: 0.7,
+                      ease: EASE_CINEMA,
+                      delay: 0.25 + i * 0.05,
+                    }}
+                  >
+                    {item.label}
+                  </motion.a>
+                </div>
+              ))}
             </nav>
             <motion.div
-              className="relative flex items-center justify-between border-t border-white/10 pt-6"
+              className="flex items-center justify-between border-t border-white/15 pt-6 text-xs tracking-[0.2em] text-paper/60 uppercase"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ delay: 0.6 }}
             >
-              <p className="font-tamil text-sm text-champagne/80">ஒவ்வொரு கணமும் ஒரு கதை</p>
-              <div className="flex gap-3">
-                <a
-                  href={siteConfig.social.instagram}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="Instagram"
-                  className="flex h-11 w-11 items-center justify-center rounded-full border border-white/15 text-ivory"
-                >
-                  <InstagramIcon className="h-5 w-5" />
-                </a>
-                <a
-                  href={siteConfig.contact.whatsappUrl()}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="WhatsApp"
-                  className="flex h-11 w-11 items-center justify-center rounded-full border border-white/15 text-ivory"
-                >
-                  <WhatsAppIcon className="h-5 w-5" />
-                </a>
-              </div>
+              <a
+                href={siteConfig.social.instagram}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Instagram
+              </a>
+              <a
+                href={siteConfig.contact.whatsappUrl()}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                WhatsApp
+              </a>
             </motion.div>
           </motion.div>
         )}

@@ -2,7 +2,7 @@ import type { SVGProps } from 'react';
 
 type IconProps = SVGProps<SVGSVGElement>;
 
-/** Studio "Cf" monogram: four-point sparkle, serif C, flourish and tall f. */
+/** Studio "Cf" monogram: strokes take currentColor, sparkle and flourish take the accent. */
 export function Monogram({
   strokeWidth = 4,
   ...props
@@ -11,27 +11,27 @@ export function Monogram({
     <svg viewBox="0 0 130 120" fill="none" aria-hidden="true" {...props}>
       <path
         d="M28 14L30.4 22.6L39 25L30.4 27.4L28 36L25.6 27.4L17 25L25.6 22.6L28 14Z"
-        fill="#D4AF37"
+        className="fill-accent"
       />
       <path
         d="M68 35C63 27 54 24 44 26C30 29 22 43 24 60C26 77 39 87 54 85C63 84 70 79 74 72"
-        stroke="#F7F5F0"
+        stroke="currentColor"
         strokeWidth={strokeWidth}
         strokeLinecap="round"
       />
       <path
         d="M16 74C28 76 46 72 59 58C66 51 74 49 88 49"
-        stroke="#D4AF37"
+        className="stroke-accent"
         strokeWidth={strokeWidth * 0.75}
         strokeLinecap="round"
       />
       <path
         d="M96 26C91 21 82 22 79 30C76 38 76 74 74 87C72 97 66 102 59 101"
-        stroke="#F7F5F0"
+        stroke="currentColor"
         strokeWidth={strokeWidth}
         strokeLinecap="round"
       />
-      <circle cx="96" cy="27" r="3.5" fill="#D4AF37" />
+      <circle cx="96" cy="27" r="3.5" className="fill-accent" />
     </svg>
   );
 }

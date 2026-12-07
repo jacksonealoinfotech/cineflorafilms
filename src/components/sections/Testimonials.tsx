@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowLeft, ArrowRight, Quote } from 'lucide-react';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 import {
   AnimatePresence,
   motion,
@@ -21,14 +21,12 @@ export function Testimonials() {
   const inView = useInView(ref, { amount: 0.4 });
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
-
+  const running = inView && !paused;
   const { scrollYProgress } = useScroll({
     target: ref,
     offset: ['start end', 'end start'],
   });
-  const bgY = useTransform(scrollYProgress, [0, 1], ['-15%', '15%']);
-
-  const running = inView && !paused;
+  const bgY = useTransform(scrollYProgress, [0, 1], ['-12%', '12%']);
 
   useEffect(() => {
     if (!running) return;
@@ -47,97 +45,110 @@ export function Testimonials() {
     <section
       id="stories"
       ref={ref}
-      className="relative overflow-hidden px-5 py-32 sm:px-10 sm:py-44"
+      className="relative overflow-hidden bg-ink px-6 py-36 text-paper sm:px-10 sm:py-48"
       onPointerEnter={() => setPaused(true)}
       onPointerLeave={() => setPaused(false)}
     >
-      <motion.div className="absolute inset-0 -z-10 scale-125" style={{ y: bgY }}>
+      {/* Slow-drifting photograph behind the glass */}
+      <motion.div
+        aria-hidden="true"
+        className="absolute inset-0 scale-125"
+        style={{ y: bgY }}
+      >
         <Image
           src={media.coupleGarden}
           alt=""
           fill
           placeholder="blur"
           sizes="100vw"
-          className="object-cover opacity-25 blur-[2px]"
+          className="object-cover opacity-60"
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-obsidian via-obsidian/70 to-obsidian" />
       </motion.div>
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 bg-gradient-to-b from-ink via-ink/40 to-ink"
+      />
 
-      <div className="mx-auto max-w-5xl text-center">
-        <Reveal y={16} className="mb-10 flex items-center justify-center gap-3">
-          <span className="h-px w-10 bg-champagne/60" />
-          <span className="eyebrow">Kind Words</span>
-          <span className="font-tamil text-xs text-champagne/60">· அன்பான வார்த்தைகள்</span>
-          <span className="h-px w-10 bg-champagne/60" />
+      <div className="relative mx-auto max-w-4xl text-center">
+        <Reveal
+          y={12}
+          className="mb-14 flex items-center justify-center gap-3 text-[11px] font-medium tracking-[0.3em] text-paper/50 uppercase"
+        >
+          <span className="h-1.5 w-1.5 rounded-full bg-accent" />
+          Kind words
         </Reveal>
 
-        <Quote className="mx-auto mb-8 h-10 w-10 text-champagne/50" />
-
-        <div className="relative min-h-[15rem] sm:min-h-[13rem]" aria-live="polite">
-          <AnimatePresence mode="wait">
-            <motion.figure
-              key={index}
-              initial={{ opacity: 0, y: 30, filter: 'blur(12px)' }}
-              animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-              exit={{ opacity: 0, y: -20, filter: 'blur(12px)' }}
-              transition={{ duration: 0.8, ease: EASE_CINEMA }}
-            >
-              <blockquote className="font-serif text-2xl leading-snug text-ivory italic sm:text-3xl md:text-[2.6rem] md:leading-[1.25]">
-                “{t.quote}”
-              </blockquote>
-              <figcaption className="mt-8">
-                <p className="text-xs font-semibold tracking-[0.3em] text-champagne uppercase">
+        <motion.div
+          className="glass-dark rounded-[2rem] px-6 py-12 sm:px-14 sm:py-16"
+          initial={{ opacity: 0, y: 60 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.3 }}
+          transition={{ duration: 1.2, ease: EASE_CINEMA }}
+        >
+          <div className="relative min-h-[16rem] sm:min-h-[14rem]" aria-live="polite">
+            <AnimatePresence mode="wait">
+              <motion.figure key={index} initial="hidden" animate="show" exit="exit">
+                <blockquote className="font-serif text-2xl leading-snug font-light sm:text-3xl md:text-4xl md:leading-[1.3]">
+                  {`“${t.quote}”`.split(' ').map((word, i) => (
+                    <motion.span
+                      key={`${word}-${i}`}
+                      className="mr-[0.25em] inline-block"
+                      variants={{
+                        hidden: { opacity: 0, y: 14, filter: 'blur(8px)' },
+                        show: {
+                          opacity: 1,
+                          y: 0,
+                          filter: 'blur(0px)',
+                          transition: {
+                            duration: 0.8,
+                            ease: EASE_CINEMA,
+                            delay: i * 0.02,
+                          },
+                        },
+                        exit: { opacity: 0, transition: { duration: 0.35 } },
+                      }}
+                    >
+                      {word}
+                    </motion.span>
+                  ))}
+                </blockquote>
+                <motion.figcaption
+                  className="mt-10 text-[11px] tracking-[0.3em] text-paper/50 uppercase"
+                  variants={{
+                    hidden: { opacity: 0 },
+                    show: { opacity: 1, transition: { delay: 0.5, duration: 0.8 } },
+                    exit: { opacity: 0 },
+                  }}
+                >
                   {t.author}
-                </p>
-                <p className="mt-1.5 text-xs text-muted">{t.role}</p>
-              </figcaption>
-            </motion.figure>
-          </AnimatePresence>
-        </div>
-
-        <div className="mt-12 flex items-center justify-center gap-6">
-          <button
-            type="button"
-            onClick={() => go(-1)}
-            aria-label="Previous testimonial"
-            className="glass flex h-11 w-11 items-center justify-center rounded-full text-ivory transition-colors hover:text-champagne"
-          >
-            <ArrowLeft className="h-4 w-4" />
-          </button>
-          <div className="flex gap-2">
-            {testimonials.map((item, i) => (
-              <button
-                key={item.author}
-                type="button"
-                onClick={() => setIndex(i)}
-                aria-label={`Show testimonial from ${item.author}`}
-                aria-current={i === index}
-                className="relative h-1.5 w-10 overflow-hidden rounded-full bg-white/15"
-              >
-                {i === index && (
-                  <motion.span
-                    key={`${index}-${running}`}
-                    className="absolute inset-y-0 left-0 bg-champagne"
-                    initial={{ width: running ? '0%' : '100%' }}
-                    animate={{ width: '100%' }}
-                    transition={{
-                      duration: running ? ROTATE_MS / 1000 : 0,
-                      ease: 'linear',
-                    }}
-                  />
-                )}
-              </button>
-            ))}
+                </motion.figcaption>
+              </motion.figure>
+            </AnimatePresence>
           </div>
-          <button
-            type="button"
-            onClick={() => go(1)}
-            aria-label="Next testimonial"
-            className="glass flex h-11 w-11 items-center justify-center rounded-full text-ivory transition-colors hover:text-champagne"
-          >
-            <ArrowRight className="h-4 w-4" />
-          </button>
-        </div>
+
+          <div className="mt-12 flex items-center justify-center gap-8 text-paper/60">
+            <button
+              type="button"
+              onClick={() => go(-1)}
+              aria-label="Previous testimonial"
+              className="transition-colors hover:text-paper"
+            >
+              <ArrowLeft className="h-4 w-4" />
+            </button>
+            <span className="text-[11px] tracking-[0.3em] tabular-nums">
+              {String(index + 1).padStart(2, '0')} /{' '}
+              {String(testimonials.length).padStart(2, '0')}
+            </span>
+            <button
+              type="button"
+              onClick={() => go(1)}
+              aria-label="Next testimonial"
+              className="transition-colors hover:text-paper"
+            >
+              <ArrowRight className="h-4 w-4" />
+            </button>
+          </div>
+        </motion.div>
       </div>
     </section>
   );

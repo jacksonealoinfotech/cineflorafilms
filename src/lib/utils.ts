@@ -26,11 +26,3 @@ export function timeAgo(iso: string): string {
   const months = Math.floor(days / 30);
   return months <= 1 ? '1 month ago' : `${months} months ago`;
 }
-
-/** Compact number, e.g. 4115 → 4.1K */
-export function compactNumber(value: number): string {
-  return new Intl.NumberFormat('en-IN', {
-    notation: 'compact',
-    maximumFractionDigits: 1,
-  }).format(value);
-}
