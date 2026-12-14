@@ -1,8 +1,9 @@
 'use client';
 
 import { motion, useScroll, useSpring, useTransform } from 'motion/react';
-import Image from 'next/image';
 import { useLayoutEffect, useRef, useState } from 'react';
+import { SlotImage } from '@/components/ui/SlotImage';
+import type { ImageSlot } from '@/content/instagram-media';
 import { SectionHeading } from '@/components/ui/motion';
 import { rituals } from '@/content';
 
@@ -76,11 +77,10 @@ export function Traditions() {
               style={{ marginTop: i % 2 === 0 ? '0' : '10svh' }}
             >
               <div className="relative h-[54svh] overflow-hidden rounded-[1.75rem] bg-graphite lg:h-[60svh]">
-                <Image
-                  src={ritual.image}
+                <SlotImage
+                  slot={`tradition-${ritual.index}` as ImageSlot}
                   alt={ritual.alt}
                   fill
-                  placeholder="blur"
                   sizes="(min-width: 1024px) 26rem, 72vw"
                   className="object-cover grayscale transition-[transform,filter] duration-[1.4s] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105 group-hover:grayscale-0"
                 />

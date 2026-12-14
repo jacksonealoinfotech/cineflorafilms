@@ -37,7 +37,7 @@ function PostCard({
           post.caption ? post.caption.slice(0, 120) : 'Instagram post by Cineflora Film’s'
         }
         fill
-        unoptimized={!post.isFallback}
+        unoptimized
         sizes="(min-width: 1024px) 25vw, 50vw"
         className="object-cover transition-transform duration-[1.4s] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105"
       />
@@ -105,7 +105,7 @@ function PostModal({ post, onClose }: { post: InstagramPost; onClose: () => void
               src={post.thumbnail}
               alt={post.caption.slice(0, 120)}
               fill
-              unoptimized={!post.isFallback}
+              unoptimized
               sizes="(min-width: 768px) 40rem, 100vw"
               className="object-contain"
             />
@@ -152,6 +152,9 @@ export function InstagramFeed({ feed }: { feed: Feed }) {
   const [active, setActive] = useState<InstagramPost | null>(null);
   const closeModal = useCallback(() => setActive(null), []);
   const posts = feed.posts.slice(0, 8);
+
+  // Only real Instagram posts are shown; with none available the section hides.
+  if (posts.length === 0) return null;
 
   return (
     <section

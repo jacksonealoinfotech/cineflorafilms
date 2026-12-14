@@ -3,22 +3,27 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { ArrowRight } from 'lucide-react';
 import { AnimatePresence, motion, useScroll, useTransform } from 'motion/react';
-import Image from 'next/image';
 import { useRef, useState, type ReactNode } from 'react';
 import { useForm, type UseFormRegisterReturn } from 'react-hook-form';
+import { SlotImage } from '@/components/ui/SlotImage';
 import { bloom, EASE_CINEMA, Reveal, SectionHeading } from '@/components/ui/motion';
 import { siteConfig } from '@/config/site';
-import { bookingCategories } from '@/content';
-import { media } from '@/content/media';
+import { packages } from '@/content';
 import { cn } from '@/lib/utils';
 import { bookingSchema, type BookingValues } from '@/lib/validations';
 
 type Phase = 'idle' | 'sent';
 
+const CUSTOM_OPTION = 'Not sure yet / Custom requirement';
+const packageOptions = [
+  ...packages.map((p) => `${p.name} (${p.occasions})`),
+  CUSTOM_OPTION,
+];
+
 function buildWhatsAppMessage(v: Partial<BookingValues>) {
   const lines = [
     "Vanakkam Cineflora Film's! 🙏",
-    `I'd like to enquire about: ${v.category || 'a shoot'}`,
+    `Package: ${v.category || CUSTOM_OPTION}`,
     v.name && `Name: ${v.name}`,
     v.date && `Date: ${v.date}`,
     v.message && `Details: ${v.message}`,
@@ -93,7 +98,7 @@ export function Booking() {
     formState: { errors },
   } = useForm<BookingValues>({
     resolver: zodResolver(bookingSchema),
-    defaultValues: { category: bookingCategories[0] },
+    defaultValues: { category: packageOptions[0] },
   });
 
   // Enquiries go straight to WhatsApp with the form details pre-filled.
@@ -123,11 +128,10 @@ export function Booking() {
           className="absolute inset-0 scale-125"
           style={{ y: bgY }}
         >
-          <Image
-            src={media.brideKanjeevaram}
+          <SlotImage
+            slot="booking"
             alt=""
             fill
-            placeholder="blur"
             sizes="100vw"
             className="object-cover object-[50%_25%]"
           />
@@ -225,14 +229,14 @@ export function Booking() {
                   <div className="grid gap-10 sm:grid-cols-2">
                     <div>
                       <label htmlFor="category" className="block text-[11px] text-mute">
-                        Occasion
+                        Package
                       </label>
                       <select
                         id="category"
                         {...register('category')}
                         className="w-full border-b border-ink/15 bg-transparent pt-2 pb-3 text-base text-ink outline-none focus:border-ink"
                       >
-                        {bookingCategories.map((c) => (
+                        {packageOptions.map((c) => (
                           <option key={c} value={c}>
                             {c}
                           </option>

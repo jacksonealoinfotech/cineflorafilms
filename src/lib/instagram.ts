@@ -1,6 +1,6 @@
 import 'server-only';
-import { siteConfig } from '@/config/site';
-import { media } from '@/content/media';
+import type { RemoteSlotImage, SlotImageMap } from '@/components/ui/SlotImage';
+import { instagramSlots, type ImageSlot } from '@/content/instagram-media';
 
 /**
  * Instagram feed loader.
@@ -9,8 +9,8 @@ import { media } from '@/content/media';
  * Instagram API (Instagram Login, professional account) and cached for
  * INSTAGRAM_REVALIDATE_SECONDS (default 1 hour) using Next.js ISR.
  *
- * With no token, or if the API fails, the curated default posts below are shown
- * so the section never renders empty.
+ * The site uses only Instagram photos: with no token, or if the API fails, the
+ * feed is empty and the Instagram section is hidden.
  */
 
 export type InstagramMediaType = 'IMAGE' | 'VIDEO' | 'CAROUSEL_ALBUM';
@@ -27,13 +27,12 @@ export interface InstagramPost {
   permalink: string;
   timestamp: string;
   likeCount?: number;
-  /** True when this is a local placeholder rather than a live post. */
-  isFallback?: boolean;
 }
 
 export interface InstagramFeed {
   posts: InstagramPost[];
-  source: 'live' | 'fallback';
+  /** 'unavailable' when there is no token or the API failed: the section hides. */
+  source: 'live' | 'unavailable';
 }
 
 interface GraphMediaItem {
@@ -50,105 +49,7 @@ interface GraphMediaItem {
 
 const GRAPH_VERSION = process.env.INSTAGRAM_GRAPH_VERSION || 'v23.0';
 const FEED_LIMIT = 8;
-
-const daysAgo = (days: number) => new Date(Date.now() - days * 86_400_000).toISOString();
-
-export const fallbackInstagramPosts: InstagramPost[] = [
-  {
-    id: 'fallback-1',
-    type: 'VIDEO',
-    isReel: true,
-    caption:
-      'Maalai maatral, but make it cinema ✨ Jasmine, fairy lights and one very happy groom. #TamilWedding #CinefloraFilms',
-    thumbnail: media.maalaiMaatral.src,
-    permalink: siteConfig.social.instagram,
-    timestamp: daysAgo(2),
-    likeCount: 4115,
-    isFallback: true,
-  },
-  {
-    id: 'fallback-2',
-    type: 'CAROUSEL_ALBUM',
-    isReel: false,
-    caption:
-      'Pattu & shadow: a single-light Kanjeevaram editorial for a Chennai silk house. Swipe for the details →',
-    thumbnail: media.brideEditorial.src,
-    permalink: siteConfig.social.instagram,
-    timestamp: daysAgo(4),
-    likeCount: 2840,
-    isFallback: true,
-  },
-  {
-    id: 'fallback-3',
-    type: 'VIDEO',
-    isReel: true,
-    caption:
-      'The muhurtham hour 🕉️ Nadaswaram, akshathai and a thousand blessings in 30 seconds. Full film on YouTube.',
-    thumbnail: media.thaliKattu.src,
-    permalink: siteConfig.social.instagram,
-    timestamp: daysAgo(7),
-    likeCount: 6230,
-    isFallback: true,
-  },
-  {
-    id: 'fallback-4',
-    type: 'IMAGE',
-    isReel: false,
-    caption:
-      'Kovil kalyanam at dawn: tulasi garlands and the quiet of the sanctum. Some frames just stay with you.',
-    thumbnail: media.templeCouple.src,
-    permalink: siteConfig.social.instagram,
-    timestamp: daysAgo(10),
-    likeCount: 3390,
-    isFallback: true,
-  },
-  {
-    id: 'fallback-5',
-    type: 'VIDEO',
-    isReel: true,
-    caption:
-      'Neon teal 💚 Behind the scenes from our streetwear lookbook shoot. DM for model portfolio dates.',
-    thumbnail: media.modelNeonTeal.src,
-    permalink: siteConfig.social.instagram,
-    timestamp: daysAgo(13),
-    likeCount: 1920,
-    isFallback: true,
-  },
-  {
-    id: 'fallback-6',
-    type: 'IMAGE',
-    isReel: false,
-    caption: 'Akshathai & jasmine: the details that make a Tamil wedding feel like home.',
-    thumbnail: media.jasmineAkshathai.src,
-    permalink: siteConfig.social.instagram,
-    timestamp: daysAgo(16),
-    likeCount: 1540,
-    isFallback: true,
-  },
-  {
-    id: 'fallback-7',
-    type: 'IMAGE',
-    isReel: false,
-    caption:
-      'Varaverpu glow ✨ Rose garlands, a floral stage and the couple’s first dance as husband and wife.',
-    thumbnail: media.coupleReception.src,
-    permalink: siteConfig.social.instagram,
-    timestamp: daysAgo(20),
-    likeCount: 2210,
-    isFallback: true,
-  },
-  {
-    id: 'fallback-8',
-    type: 'VIDEO',
-    isReel: true,
-    caption: 'Kanjeevaram in motion 🦚 A bridal teaser shot in a single golden hour.',
-    thumbnail: media.brideKanjeevaram.src,
-    permalink: siteConfig.social.instagram,
-    timestamp: daysAgo(24),
-    likeCount: 5080,
-    isFallback: true,
-  },
-];
+const EMPTY_FEED: InstagramFeed = { posts: [], source: 'unavailable' };
 
 function mapGraphItem(item: GraphMediaItem): InstagramPost | null {
   const isVideo = item.media_type === 'VIDEO';
@@ -171,7 +72,7 @@ function mapGraphItem(item: GraphMediaItem): InstagramPost | null {
 export async function getInstagramFeed(): Promise<InstagramFeed> {
   const token = process.env.INSTAGRAM_ACCESS_TOKEN?.trim();
   if (!token) {
-    return { posts: fallbackInstagramPosts, source: 'fallback' };
+    return EMPTY_FEED;
   }
 
   const revalidate = Number(process.env.INSTAGRAM_REVALIDATE_SECONDS) || 3600;
@@ -196,9 +97,9 @@ export async function getInstagramFeed(): Promise<InstagramFeed> {
     const res = await fetch(url, { next: { revalidate, tags: ['instagram'] } });
     if (!res.ok) {
       console.error(
-        `[instagram] Graph API responded ${res.status}; using fallback feed.`,
+        `[instagram] Graph API responded ${res.status}; hiding the Instagram section.`,
       );
-      return { posts: fallbackInstagramPosts, source: 'fallback' };
+      return EMPTY_FEED;
     }
 
     const json = (await res.json()) as { data?: GraphMediaItem[] };
@@ -206,11 +107,105 @@ export async function getInstagramFeed(): Promise<InstagramFeed> {
       .map(mapGraphItem)
       .filter((p): p is InstagramPost => p !== null);
 
-    return posts.length > 0
-      ? { posts, source: 'live' }
-      : { posts: fallbackInstagramPosts, source: 'fallback' };
+    return posts.length > 0 ? { posts, source: 'live' } : EMPTY_FEED;
   } catch (error) {
-    console.error('[instagram] Failed to reach Graph API; using fallback feed.', error);
-    return { posts: fallbackInstagramPosts, source: 'fallback' };
+    console.error(
+      '[instagram] Failed to reach Graph API; hiding the Instagram section.',
+      error,
+    );
+    return EMPTY_FEED;
   }
+}
+
+/* -------------------------------------------------------------------------- */
+/*  Curated posts shown across the site (src/content/instagram-media.ts)      */
+/* -------------------------------------------------------------------------- */
+
+/** Most pages of the account's media to scan for the curated posts (50 per page). */
+const SLOT_MAX_PAGES = 10;
+
+/** Shortcode from any post/reel URL, e.g. ".../p/DQHljg6EngO/?utm_source=..." */
+export function instagramShortcode(url: string): string | null {
+  const match = url.match(/instagram\.com\/(?:[\w.]+\/)?(?:p|reels?|tv)\/([\w-]+)/i);
+  return match?.[1] ?? null;
+}
+
+/**
+ * Looks up every URL in `instagramSlots` through the Instagram API and returns
+ * the photo (or reel cover) for each slot. Slots that can't be resolved are left
+ * out and render no image.
+ */
+export async function getInstagramSlotImages(): Promise<SlotImageMap> {
+  const token = process.env.INSTAGRAM_ACCESS_TOKEN?.trim();
+  if (!token) return {};
+
+  const slotsByCode = new Map<string, ImageSlot[]>();
+  for (const [slot, url] of Object.entries(instagramSlots) as [ImageSlot, string][]) {
+    const code = instagramShortcode(url);
+    if (!code) {
+      console.warn(`[instagram] Not a post or reel URL for slot "${slot}": ${url}`);
+      continue;
+    }
+    slotsByCode.set(code, [...(slotsByCode.get(code) ?? []), slot]);
+  }
+  if (slotsByCode.size === 0) return {};
+
+  const revalidate = Number(process.env.INSTAGRAM_REVALIDATE_SECONDS) || 3600;
+  const found = new Map<string, RemoteSlotImage>();
+
+  let next: string | undefined = (() => {
+    const url = new URL(`https://graph.instagram.com/${GRAPH_VERSION}/me/media`);
+    url.searchParams.set(
+      'fields',
+      'id,caption,media_type,media_url,thumbnail_url,permalink',
+    );
+    url.searchParams.set('limit', '50');
+    url.searchParams.set('access_token', token);
+    return url.toString();
+  })();
+
+  try {
+    for (let page = 0; next && page < SLOT_MAX_PAGES; page++) {
+      const res = await fetch(next, { next: { revalidate, tags: ['instagram'] } });
+      if (!res.ok) {
+        console.error(`[instagram] Graph API responded ${res.status} for site photos.`);
+        break;
+      }
+      const json = (await res.json()) as {
+        data?: GraphMediaItem[];
+        paging?: { next?: string };
+      };
+
+      for (const item of json.data ?? []) {
+        const code = instagramShortcode(item.permalink);
+        if (!code || !slotsByCode.has(code)) continue;
+        const src = item.media_type === 'VIDEO' ? item.thumbnail_url : item.media_url;
+        if (src) {
+          found.set(code, {
+            src,
+            caption: item.caption?.trim() ?? '',
+            permalink: item.permalink,
+          });
+        }
+      }
+
+      if (found.size === slotsByCode.size) break;
+      next = json.paging?.next;
+    }
+  } catch (error) {
+    console.error('[instagram] Failed to load site photos from Graph API.', error);
+  }
+
+  const images: SlotImageMap = {};
+  for (const [code, slots] of slotsByCode) {
+    const image = found.get(code);
+    if (!image) {
+      console.warn(
+        `[instagram] Post ${code} not found on this account; slots ${slots.join(', ')} show no image.`,
+      );
+      continue;
+    }
+    for (const slot of slots) images[slot] = image;
+  }
+  return images;
 }

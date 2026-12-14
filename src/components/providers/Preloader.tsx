@@ -9,9 +9,8 @@ import {
   useTransform,
   type MotionValue,
 } from 'motion/react';
-import Image from 'next/image';
 import { useEffect, useRef, useState } from 'react';
-import { heroSlides } from '@/content';
+import { SlotImage } from '@/components/ui/SlotImage';
 
 const EASE_OUT = [0.22, 1, 0.36, 1] as const;
 const EASE_IN_OUT = [0.65, 0, 0.35, 1] as const;
@@ -177,7 +176,6 @@ export function Preloader({ onComplete }: { onComplete: () => void }) {
   if (phase === 'done') return null;
 
   const locked = phase !== 'focus';
-  const slide = heroSlides[0]!;
 
   return (
     <div
@@ -198,12 +196,11 @@ export function Preloader({ onComplete }: { onComplete: () => void }) {
               animate={{ opacity: 0.6 }}
               transition={{ duration: 1.6, ease: EASE_OUT }}
             >
-              <Image
-                src={slide.image}
+              <SlotImage
+                slot="hero-1"
                 alt=""
                 fill
                 sizes="40vw"
-                placeholder="blur"
                 className="object-cover blur-[70px] saturate-150"
               />
             </motion.div>
@@ -223,12 +220,11 @@ export function Preloader({ onComplete }: { onComplete: () => void }) {
                       className="absolute inset-0"
                       style={{ filter, scale: photoScale }}
                     >
-                      <Image
-                        src={slide.image}
+                      <SlotImage
+                        slot="hero-1"
                         alt=""
                         fill
                         preload
-                        placeholder="blur"
                         sizes="(min-width: 640px) 520px, 70vw"
                         className="object-cover"
                       />

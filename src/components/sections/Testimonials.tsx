@@ -8,11 +8,10 @@ import {
   useScroll,
   useTransform,
 } from 'motion/react';
-import Image from 'next/image';
 import { useEffect, useRef, useState } from 'react';
+import { SlotImage } from '@/components/ui/SlotImage';
 import { EASE_CINEMA, Reveal } from '@/components/ui/motion';
 import { testimonials } from '@/content';
-import { media } from '@/content/media';
 
 const ROTATE_MS = 8000;
 
@@ -55,11 +54,10 @@ export function Testimonials() {
         className="absolute inset-0 scale-125"
         style={{ y: bgY }}
       >
-        <Image
-          src={media.coupleGarden}
+        <SlotImage
+          slot="testimonials"
           alt=""
           fill
-          placeholder="blur"
           sizes="100vw"
           className="object-cover opacity-60"
         />

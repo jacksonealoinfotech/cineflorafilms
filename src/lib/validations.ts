@@ -13,7 +13,7 @@ export const bookingSchema = z.object({
   email: z
     .union([z.literal(''), z.string().trim().email('Please enter a valid email.')])
     .optional(),
-  category: z.string().trim().min(1, 'Please choose a shoot type.'),
+  category: z.string().trim().min(1, 'Please choose a package.'),
   date: z.string().trim().max(20).optional(),
   city: z.string().trim().max(120).optional(),
   message: z

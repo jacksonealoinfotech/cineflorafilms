@@ -6,7 +6,9 @@ import {
 } from 'next/font/google';
 import type { ReactNode } from 'react';
 import { Experience } from '@/components/providers/Experience';
+import { SlotImagesProvider } from '@/components/ui/SlotImage';
 import { siteConfig } from '@/config/site';
+import { getInstagramSlotImages } from '@/lib/instagram';
 import './globals.css';
 
 const jakarta = Plus_Jakarta_Sans({
@@ -66,7 +68,7 @@ const jsonLd = {
   name: siteConfig.name,
   description: siteConfig.description,
   url: siteConfig.url,
-  image: `${siteConfig.url}/opengraph-image.jpg`,
+  image: `${siteConfig.url}/opengraph-image`,
   email: siteConfig.contact.email,
   telephone: siteConfig.contact.phoneDisplay,
   areaServed: ['Tamil Nadu', 'India', 'Worldwide'],
@@ -83,7 +85,10 @@ const jsonLd = {
   ],
 };
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  // Instagram photos for every image spot (hero, preloader, sections), cached hourly.
+  const slotImages = await getInstagramSlotImages();
+
   return (
     <html
       lang="en-IN"
@@ -103,7 +108,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         >
           Skip to content
         </a>
-        <Experience>{children}</Experience>
+        <SlotImagesProvider images={slotImages}>
+          <Experience>{children}</Experience>
+        </SlotImagesProvider>
       </body>
     </html>
   );

@@ -7,12 +7,11 @@ import {
   useTransform,
   type MotionValue,
 } from 'motion/react';
-import Image from 'next/image';
 import { useRef } from 'react';
 import { ArrowUpRight } from 'lucide-react';
+import { SlotImage } from '@/components/ui/SlotImage';
 import { CountUp, EASE_CINEMA, ImageReveal, Reveal } from '@/components/ui/motion';
 import { stats } from '@/content';
-import { media } from '@/content/media';
 import { cn } from '@/lib/utils';
 
 const TEXT =
@@ -94,11 +93,10 @@ export function Manifesto() {
           <div ref={imageRef} className="relative lg:col-span-8">
             <ImageReveal className="aspect-[4/5] w-full rounded-[2rem] sm:aspect-[16/10]">
               <motion.div className="absolute inset-0 scale-[1.2]" style={{ y: imageY }}>
-                <Image
-                  src={media.bridePortrait}
+                <SlotImage
+                  slot="manifesto"
                   alt="Tamil bride in ivory silk saree with red border and gold jewellery"
                   fill
-                  placeholder="blur"
                   sizes="(min-width: 1024px) 66vw, 100vw"
                   className="object-cover object-[50%_18%]"
                 />

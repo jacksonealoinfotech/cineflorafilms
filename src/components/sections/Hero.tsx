@@ -8,11 +8,11 @@ import {
   useScroll,
   useTransform,
 } from 'motion/react';
-import Image from 'next/image';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { SlotImage } from '@/components/ui/SlotImage';
+import type { ImageSlot } from '@/content/instagram-media';
 import { bloom, EASE_CINEMA, SplitWords } from '@/components/ui/motion';
 import { heroSlides } from '@/content';
-import { media } from '@/content/media';
 import { useIntroComplete } from '../providers/Experience';
 
 const SLIDE_MS = 6500;
@@ -37,7 +37,7 @@ const useIsDesktop = () =>
 const easeInOut = (v: number) =>
   v < 0.5 ? 4 * v * v * v : 1 - Math.pow(-2 * v + 2, 3) / 2;
 
-const avatars = [media.bridePortrait, media.coupleReception, media.templeCouple];
+const avatarSlots: ImageSlot[] = ['hero-avatar-1', 'hero-avatar-2', 'hero-avatar-3'];
 
 export function Hero() {
   const intro = useIntroComplete();
@@ -119,12 +119,11 @@ export function Hero() {
                   exit={{ opacity: 0 }}
                   transition={{ duration: 1.6, ease: 'easeInOut' }}
                 >
-                  <Image
-                    src={slide.image}
+                  <SlotImage
+                    slot={`hero-${index + 1}` as ImageSlot}
                     alt={slide.alt}
                     fill
                     sizes="100vw"
-                    placeholder="blur"
                     preload={index === 0}
                     className="animate-ken-burns object-cover object-center"
                   />
@@ -211,12 +210,18 @@ export function Hero() {
             {...enter(1.3)}
           >
             <div className="flex -space-x-3">
-              {avatars.map((src, i) => (
+              {avatarSlots.map((slot, i) => (
                 <span
                   key={i}
                   className="relative h-10 w-10 overflow-hidden rounded-full border-2 border-white"
                 >
-                  <Image src={src} alt="" fill sizes="40px" className="object-cover" />
+                  <SlotImage
+                    slot={slot}
+                    alt=""
+                    fill
+                    sizes="40px"
+                    className="object-cover"
+                  />
                 </span>
               ))}
             </div>

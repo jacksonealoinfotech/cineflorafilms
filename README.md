@@ -29,7 +29,7 @@ npm run dev                  # http://localhost:3000
 | Portfolio  | Animated filter pill, layout-animated bento grid, clip-path reveals, 3D tilt + glare, lightbox with keyboard / swipe navigation                |
 | Traditions | **Pinned horizontal scroll** through Tamil wedding rituals (Nichayathartham → Kovil Kalyanam)                                                  |
 | Services   | Cursor-following gold spotlight borders, animated process timeline                                                                             |
-| Instagram  | Live Instagram feed (or curated default posts), reel modal with inline video                                                                   |
+| Instagram  | Live Instagram feed (hidden without a token), reel modal with inline video                                                                     |
 | Stories    | Auto-advancing testimonials with blur transitions, pause on hover                                                                              |
 | Booking    | Validated form with floating labels, animated success tick, WhatsApp fallback                                                                  |
 | Global     | Lens cursor with View / Play / Drag labels, scroll progress bar, film grain, hide-on-scroll header, full-screen mobile menu                    |
@@ -42,7 +42,7 @@ All motion respects `prefers-reduced-motion`.
 | ----------------------------------------------------- | --------------------------------------------------------- |
 | Studio name, phone, WhatsApp, email, Instagram handle | `src/config/site.ts` (search `TODO`)                      |
 | Portfolio, rituals, services, testimonials, stats     | `src/content/index.ts`                                    |
-| Photos                                                | `src/assets/images/` (see `CREDITS.md`)                   |
+| Photos                                                | Instagram only: `src/content/instagram-media.ts`          |
 | Default Instagram posts                               | `src/lib/instagram.ts`                                    |
 | Colours & fonts                                       | `src/app/globals.css` (`@theme`) and `src/app/layout.tsx` |
 
@@ -58,7 +58,7 @@ All motion respects `prefers-reduced-motion`.
 ```text
 src/
   app/            layout, page, API routes (booking, instagram/revalidate), SEO files
-  assets/images/  photography (static imports → automatic blur placeholders)
+  content/instagram-media.ts  which Instagram post shows in each image spot
   components/
     providers/    Experience (Lenis + Motion config), Preloader, LensCursor
     layout/       Header, Footer
@@ -69,5 +69,7 @@ src/
   content/        all copy & data
   lib/            instagram loader, validation, utils
 ```
+
 # cineflorafilms
+
 # cineflorafilms

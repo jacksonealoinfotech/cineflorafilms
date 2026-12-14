@@ -2,23 +2,21 @@
 
 import { ArrowUpRight } from 'lucide-react';
 import { AnimatePresence, motion, useMotionValue, useSpring } from 'motion/react';
-import Image from 'next/image';
 import { useRef, useState, type PointerEvent } from 'react';
+import { SlotImage, useSlotImages } from '@/components/ui/SlotImage';
+import type { ImageSlot } from '@/content/instagram-media';
 import { EASE_CINEMA, SectionHeading } from '@/components/ui/motion';
 import { services } from '@/content';
-import { media } from '@/content/media';
 
-/** One preview photo per service row, in the same order as `services`. */
-const previews = [
-  media.coupleReception,
-  media.brideEditorial,
-  media.maalaiMaatral,
-  media.coupleGarden,
-];
+/** Instagram slot for the preview photo of service row i (0-based). */
+const previewSlot = (i: number) => `service-${i + 1}` as ImageSlot;
 
 export function Services() {
   const listRef = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState<number | null>(null);
+  const slotImages = useSlotImages();
+  // Only show the trailing preview for rows that have an Instagram photo.
+  const preview = active !== null && slotImages[previewSlot(active)] ? active : null;
   const x = useMotionValue(0);
   const y = useMotionValue(0);
   const sx = useSpring(x, { stiffness: 160, damping: 22, mass: 0.5 });
@@ -100,23 +98,23 @@ export function Services() {
             className="glass pointer-events-none absolute top-0 left-0 z-10 hidden h-80 w-64 -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-[1.75rem] p-2 lg:block"
             style={{ x: sx, y: sy }}
             animate={{
-              opacity: active === null ? 0 : 1,
-              scale: active === null ? 0.6 : 1,
+              opacity: preview === null ? 0 : 1,
+              scale: preview === null ? 0.6 : 1,
             }}
             transition={{ duration: 0.5, ease: EASE_CINEMA }}
           >
             <AnimatePresence initial={false}>
-              {active !== null && previews[active] && (
+              {preview !== null && (
                 <motion.div
-                  key={active}
+                  key={preview}
                   className="absolute inset-2 overflow-hidden rounded-[1.25rem]"
                   initial={{ clipPath: 'inset(100% 0 0 0)' }}
                   animate={{ clipPath: 'inset(0% 0 0 0)' }}
                   exit={{ opacity: 0 }}
                   transition={{ duration: 0.6, ease: [0.76, 0, 0.24, 1] }}
                 >
-                  <Image
-                    src={previews[active]}
+                  <SlotImage
+                    slot={previewSlot(preview)}
                     alt=""
                     fill
                     sizes="14rem"

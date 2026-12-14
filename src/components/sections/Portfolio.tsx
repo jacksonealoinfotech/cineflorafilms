@@ -3,8 +3,9 @@
 import { useLenis } from 'lenis/react';
 import { ArrowLeft, ArrowRight, ArrowUpRight, X } from 'lucide-react';
 import { AnimatePresence, motion, type PanInfo } from 'motion/react';
-import Image from 'next/image';
 import { useCallback, useEffect, useMemo, useState, type Ref } from 'react';
+import { SlotImage } from '@/components/ui/SlotImage';
+import type { ImageSlot } from '@/content/instagram-media';
 import { EASE_CINEMA, SectionHeading } from '@/components/ui/motion';
 import { portfolioFilters, portfolioItems, type PortfolioItem } from '@/content';
 import { cn } from '@/lib/utils';
@@ -75,11 +76,10 @@ function PortfolioCard({
               },
             }}
           >
-            <Image
-              src={item.image}
+            <SlotImage
+              slot={`portfolio-${item.id}` as ImageSlot}
               alt={item.alt}
               fill
-              placeholder="blur"
               sizes={
                 item.size === 'wide'
                   ? '(min-width: 1024px) 66vw, 100vw'
@@ -179,8 +179,8 @@ function Lightbox({
           exit={{ opacity: 0 }}
           transition={{ duration: 1 }}
         >
-          <Image
-            src={item.image}
+          <SlotImage
+            slot={`portfolio-${item.id}` as ImageSlot}
             alt=""
             fill
             sizes="30vw"
@@ -219,11 +219,10 @@ function Lightbox({
             transition={{ duration: 0.8, ease: EASE_CINEMA }}
           >
             <div className="relative h-full w-full">
-              <Image
-                src={item.image}
+              <SlotImage
+                slot={`portfolio-${item.id}` as ImageSlot}
                 alt={item.alt}
                 fill
-                placeholder="blur"
                 sizes="100vw"
                 className="pointer-events-none object-contain"
               />
